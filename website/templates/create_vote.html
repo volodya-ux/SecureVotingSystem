@@ -1,0 +1,79 @@
+{% extends "admin_home.html" %}
+{% block title %}Створення голосування{% endblock %}
+
+{% block main_content %}
+  <h1 class="text-center mb-4">Створення голосування</h1>
+
+  <div class="card shadow form-container">
+    <div class="card-body">
+      <form id="createPollForm" method="POST" action="{{ url_for('views.create_vote') }}">
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+          {{ form.title.label(class="form-label") }}
+          {{ form.title(class="form-control", placeholder="Введіть назву голосування") }}
+        </div>
+
+        <div class="mb-3">
+          {{ form.description.label(class="form-label") }}
+          {{ form.description(class="form-control", rows="4", placeholder="Введіть опис голосування") }}
+        </div>
+
+        <div class="mb-3">
+          {{ form.start_time.label(class="form-label") }}
+          {{ form.start_time(class="form-control") }}
+        </div>
+
+        <div class="mb-3">
+          {{ form.end_time.label(class="form-label") }}
+          {{ form.end_time(class="form-control") }}
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Кандидати</label>
+          <button type="button"
+                  class="btn btn-primary btn-sm d-block mt-2 sidebar-link"
+                  id="addCandidateButton">
+            Додати кандидата
+          </button>
+          <div class="alert alert-primary mt-2" id="noCandidatesText">
+            Кандидатів не додано. Нажміть на кнопку додати кандидата.
+          </div>
+          <ul class="list-group list-group-numbered mt-2" id="candidatesList">
+            {% for candidate in form.candidates %}
+              <li class="list-group-item d-flex justify-content-between align-items-start">
+                <div class="w-100">
+                  <input
+                    type="text"
+                    name="{{ candidate.form.name.name }}"
+                    value="{{ candidate.form.name.data }}"
+                    class="form-control"
+                    placeholder="Ім'я кандидата"
+                    required
+                  >
+                  <input
+                    type="text"
+                    name="{{ candidate.form.party.name }}"
+                    value="{{ candidate.form.party.data }}"
+                    class="form-control mt-2"
+                    placeholder="Партія"
+                    required
+                  >
+                </div>
+                <button type="button" class="btn btn-danger btn-sm removeCandidate">
+                  Видалити
+                </button>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <button type="submit" class="btn btn-success w-100">
+          Створити голосування
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='createPoll.js') }}"></script>
+{% endblock %}

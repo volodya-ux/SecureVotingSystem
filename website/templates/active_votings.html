@@ -1,0 +1,147 @@
+{% extends "admin_home.html" %}
+{% block title %}Активні голосування{% endblock %}
+{% block main_content %}
+<div class="container mt-4">
+    <h1 class="text-center mb-4">Активні голосування</h1>
+    
+    {% if active_votings %}
+        <div class="row row-cols-1 row-cols-md-2 g-4">
+            {% for voting in active_votings %}
+                <div class="col">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ voting.title }}</h5>
+                            <p class="card-text">{{ voting.description }}</p>
+                            <div class="mb-3">
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar-check"></i> Початок: {{ voting.start_time.strftime('%d.%m.%Y %H:%M') }}
+                                </small>
+                            </div>
+                            <div class="mb-3">
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar-x"></i> Завершення: {{ voting.end_time.strftime('%d.%m.%Y %H:%M') }}
+                                </small>
+                            </div>
+                            <div class="mb-3">
+                                <small class="text-muted">
+                                    <i class="bi bi-people"></i> Виборців: {{ voting.voters|length }}
+                                </small>
+                            </div>
+                            <div class="d-flex justify-content-end mt-3">
+                                <button 
+                                    class="btn btn-primary btn-sm" 
+                                    data-voting-id="{{ voting.id }}"
+                                    onclick="showVotingDetails('{{ voting.id }}')"
+                                >
+                                    <i class="bi bi-info-circle me-1"></i> Деталі
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            На даний момент немає активних голосувань.
+        </div>
+    {% endif %}
+</div>
+
+<!-- Модальне вікно для деталей голосування -->
+<div class="modal fade" id="votingDetailsModal" tabindex="-1" aria-labelledby="votingDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="votingDetailsModalLabel">Деталі голосування</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="votingDetailsContent">
+                <div class="d-flex justify-content-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Завантаження...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрити</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showVotingDetails(votingId) {
+        const modal = new bootstrap.Modal(document.getElementById('votingDetailsModal'));
+        modal.show();
+        
+        fetch(`/get_voting_details/${votingId}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Помилка: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                const content = document.getElementById('votingDetailsContent');
+                
+                // Форматуємо дати
+                const startDate = new Date(data.start_time);
+                const endDate = new Date(data.end_time);
+                
+                let candidatesHtml = '';
+                data.candidates.forEach(candidate => {
+                    candidatesHtml += `
+                        <div class="card mb-2">
+                            <div class="card-body">
+                                <h6 class="card-title">${candidate.name}</h6>
+                                <small class="text-muted">${candidate.party || 'Без партії'}</small>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                let votersCount = data.voters.length;
+                
+                content.innerHTML = `
+                    <h4>${data.title}</h4>
+                    <p>${data.description || 'Опис відсутній'}</p>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Дата і час</h5>
+                                    <p><strong>Початок:</strong> ${startDate.toLocaleString('uk-UA')}</p>
+                                    <p><strong>Завершення:</strong> ${endDate.toLocaleString('uk-UA')}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Статистика</h5>
+                                    <p><strong>Кількість кандидатів:</strong> ${data.candidates.length}</p>
+                                    <p><strong>Кількість виборців:</strong> ${votersCount}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h5 class="mb-3">Кандидати</h5>
+                    <div class="row row-cols-1 row-cols-md-2 g-2 mb-4">
+                        ${candidatesHtml}
+                    </div>
+                `;
+            })
+            .catch(error => {
+                document.getElementById('votingDetailsContent').innerHTML = `
+                    <div class="alert alert-danger">
+                        Помилка завантаження даних: ${error.message}
+                    </div>
+                `;
+            });
+    }
+</script>
+{% endblock %}

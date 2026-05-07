@@ -1,0 +1,56 @@
+{% extends "base.html" %} 
+{% block title %}Login{% endblock %} 
+{% block content %}
+<div class="d-flex justify-content-center align-items-center vh-100">
+
+  <form method="POST" class="w-100 form-container" style="max-width: 400px">
+    {{ form.hidden_tag() }} 
+
+    <h3 class="text-center mb-4">Login</h3>
+    
+    <div class="form-group mb-3">
+      <label for="email">Email Address</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+        {{ form.email(class="form-control", id="email", placeholder="Enter email") }}
+      </div>
+    </div>
+
+    <div class="form-group mb-3">
+      <label for="password">Password</label>
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-key"></i></span>
+        {{ form.password(class="form-control", id="password", placeholder="Enter password") }}
+        <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+           <i class="bi bi-eye"></i> 
+        </button>
+      </div>
+    </div>
+
+    <div class="d-grid mb-3">
+      {{ form.submit(class="btn btn-primary btn-lg shadow-sm") }}
+    </div>
+    
+    <p class="text-center mt-2">
+      New User?
+      <a href="{{ url_for('auth.sign_up') }}" class="text-decoration-none">Register now</a>
+    </p>
+  </form>
+</div>
+
+<script>
+document.getElementById("togglePassword").addEventListener("click", function() {
+    let passwordField = document.getElementById("password");
+    let icon = this.querySelector("i");
+    if (passwordField.type === "password") {
+        passwordField.type = "text";
+        icon.classList.remove("bi-eye");
+        icon.classList.add("bi-eye-slash");
+    } else {
+        passwordField.type = "password";
+        icon.classList.remove("bi-eye-slash");
+        icon.classList.add("bi-eye");
+    }
+});
+</script>
+{% endblock %}

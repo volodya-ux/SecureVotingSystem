@@ -1,0 +1,86 @@
+{% extends "home.html" %}
+{% block title %}Мої голосування{% endblock %}
+{% block main_content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Мої голосування</h2>
+    {% if votings %}
+    <div class="row">
+        {% for voting in votings %}
+            <div class="col-md-6 mb-4 voting-card"
+                 data-start="{{ voting.start_time.isoformat() }}"
+                 data-end="{{ voting.end_time.isoformat() }}"
+                 data-vote-url="{{ url_for('views.vote', voting_id=voting.id) }}">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title">{{ voting.title }}</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">{{ voting.description }}</p>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                Початок: {{ voting.start_time.strftime('%d.%m.%Y %H:%M') }}<br>
+                                Кінець: {{ voting.end_time.strftime('%d.%m.%Y %H:%M') }}
+                            </small>
+                        </p>
+                        <!-- статус голосування -->
+                        <div class="status-alert alert" role="alert"></div>
+                        <!-- кнопка дії -->
+                        <div class="action-btn mt-2"></div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">Ви не берете участі в жодному голосуванні</div>
+{% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    function updateVotingStatus() {
+        const now = new Date();
+        document.querySelectorAll('.voting-card').forEach(function(card) {
+            const start = new Date(card.dataset.start);
+            const end = new Date(card.dataset.end);
+            const alertBox = card.querySelector('.status-alert');
+            const actionContainer = card.querySelector('.action-btn');
+            // Очистити поточний контент
+            alertBox.className = 'status-alert alert';
+            actionContainer.innerHTML = '';
+
+            if (now < start) {
+                alertBox.classList.add('alert-info');
+                alertBox.textContent = `Голосування розпочнеться ${start.toLocaleString()}`;
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-secondary';
+                btn.disabled = true;
+                btn.textContent = 'Ще не розпочалось';
+                actionContainer.appendChild(btn);
+
+            } else if (now > end) {
+                alertBox.classList.add('alert-warning');
+                alertBox.textContent = `Голосування завершилось ${end.toLocaleString()}`;
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-secondary';
+                btn.disabled = true;
+                btn.textContent = 'Завершено';
+                actionContainer.appendChild(btn);
+
+            } else {
+                alertBox.classList.add('alert-success');
+                alertBox.textContent = 'Голосування активне';
+                const link = document.createElement('a');
+                link.className = 'btn btn-primary';
+                link.href = card.dataset.voteUrl;
+                link.textContent = 'Проголосувати';
+                actionContainer.appendChild(link);
+            }
+        });
+    }
+    updateVotingStatus();
+    // Оновлювати щохвилини
+    setInterval(updateVotingStatus, 30000);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Admin Home{% endblock %}
+{% block content %}
+<div class="d-flex">
+  <div class="sidebar">
+    <div class="p-4 text-center border-bottom border-light">
+      <h5 class="mb-0">Admin: {{ current_user.email }}</h5>
+    </div>
+    <ul class="nav flex-column px-3 mt-3">
+      <li class="nav-item mb-3">
+        <a class="nav-link d-flex align-items-center p-2 rounded sidebar-link" href="{{ url_for('views.verify_documents') }}">
+          <i class="bi bi-check-circle me-2"></i>
+          Перевірити документи
+        </a>
+      </li>
+      <li class="nav-item mb-3">
+        <a class="nav-link d-flex align-items-center p-2 rounded sidebar-link" href="{{ url_for('views.create_vote') }}">
+          <i class="bi bi-plus-circle me-2"></i>
+          Створити голосування
+        </a>
+      </li>
+      <li class="nav-item mb-3">
+        <a class="nav-link d-flex align-items-center p-2 rounded sidebar-link" href="{{ url_for('views.add_voters') }}">
+          <i class="bi bi-people me-2"></i>
+          Додати виборців
+        </a>
+      </li>
+      <li class="nav-item mb-3">
+        <a class="nav-link d-flex align-items-center p-2 rounded sidebar-link" href="{{ url_for('views.start_voting') }}">
+          <i class="bi bi-person-plus me-2"></i>
+          Голосування
+        </a>
+      </li>
+      <li class="nav-item mb-3">
+        <a class="nav-link d-flex align-items-center p-2 rounded sidebar-link" href="{{ url_for('views.active_votings')}}">
+          <i class="bi bi-play-circle me-2"></i>
+          Активні голосування
+        </a>
+      </li>
+      <li class="nav-item mb-3">
+        <a class="nav-link d-flex align-items-center p-2 rounded sidebar-link" href="{{ url_for('views.count_votes') }}">
+          <i class="bi bi-clock-history me-2"></i>
+          Результати голосувань
+        </a>
+      </li>
+    </ul>
+    <div class="mt-auto px-3 pb-4 border-top border-light">
+      <a class="nav-link d-flex align-items-center p-2 rounded sidebar-link mt-2" href="{{ url_for('auth.logout') }}">
+        <i class="bi bi-box-arrow-right me-2"></i>
+        Вийти
+      </a>
+    </div>
+  </div>
+
+  <div class="flex-grow-1 p-4 content">
+    {% block main_content %}
+    <h1 class="text-center">Адмінська панель</h1>
+    <p class="text-center">Оберіть дію в меню зліва.</p>
+    {% endblock %}
+  </div>
+</div>
+{% endblock %}

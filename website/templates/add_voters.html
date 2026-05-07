@@ -1,0 +1,59 @@
+{% extends "admin_home.html" %}
+{% block title %}Додати виборців{% endblock %}
+{% block main_content %}
+<div class="container">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+
+  <h1 class="text-center mb-4">Додати виборців до голосування</h1>
+ 
+  <div class="card shadow-sm form-container">
+    <div class="card-body">
+      <h2 class="card-title h4">Крок 1: Оберіть голосування</h2>
+      <p class="text-muted">Виберіть голосування, до якого ви хочете додати виборців</p>
+      
+      <div class="form-group mb-3">
+        <select id="voting-select" class="form-select" required>
+          <option value="" selected disabled>Виберіть голосування</option>
+          {% for voting in votings %}
+          <option value="{{ voting.id }}">{{ voting.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="mt-4"></div>
+
+  <div id="step-2-container" class="card shadow-sm form-container d-none">
+    <div class="card-body">
+      <h2 class="card-title h4">Крок 2: Додайте виборців</h2>
+      <p class="text-muted">Шукайте виборців за номером ID-картки та додавайте їх до голосування</p>
+     
+      <div class="input-group mb-3">
+        <input type="text" id="id-search" class="form-control" placeholder="Введіть номер ID...">
+        <button class="btn btn-primary" type="button" id="search-btn">Пошук</button>
+      </div>
+     
+      <!-- Порожній контейнер для результатів пошуку -->
+      <div id="search-results" class="mt-3"></div>
+     
+      <div class="mt-4">
+        <h3 class="h5">Додані виборці:</h3>
+        <div id="added-voters-list" class="mt-3">
+          <p id="no-voters-message" class="text-muted">Ще не додано жодного виборця</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4"></div>
+ 
+  <div class="text-end">
+    <button id="submit-btn" class="btn btn-primary d-none">
+      Додати виборців до голосування
+    </button>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='addVoters.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,143 @@
+footer {
+    background-color: #0d6efd;
+}
+
+.form-container {
+    background: white;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+
+.form-control {
+    border-radius: 8px;
+    border: 1px solid #ced4da;
+    transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.25);
+}
+
+
+.sidebar {
+    width: 250px;
+    height: 95vh; 
+    position: fixed;
+    top: 2.5vh;
+    left: 10px;
+    background-color: #0d6efd;
+    color: white;
+    border-radius: 30px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); 
+    padding: 15px; 
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.5s ease-out, box-shadow 0.5s ease-out;
+    overflow-y: auto; 
+  }
+  
+  .sidebar:hover {
+    background-color: #0b5ed7; 
+  }
+  
+  .sidebar .nav-link {
+    color: white;
+    padding: 12px 18px;
+    border-radius: 20px; 
+    transition: background-color 0.5s ease-out;
+  }
+  
+  .sidebar .nav-link:hover {
+    background: rgba(255, 255, 255, 0.2); 
+  }
+  
+  .content {
+    margin-left: calc(250px + 10px);
+    padding: 20px;
+  }
+
+
+/*alert styles ------------------------------------------------------------ */
+.alert {
+  background : white;
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  max-width: 600px;
+  margin: 0 auto 1rem;
+  padding: 1rem 1.5rem;
+  transition: all 0.3s ease;
+  opacity: 1; 
+  z-index: 1050; /*для того щоб при звуженні сайдбар не перекривав*/
+}
+
+.alert.fade {
+  transform: translateY(-10px); 
+  opacity: 0;
+}
+
+.alert.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.alert:hover {
+  transform: translateY(-2px);
+  box-shadow: 0px 6px 15px rgba(0, 0, 0, 0.15);
+}
+
+.alert-success {
+  border-left: 4px solid #28a745;
+  background: linear-gradient(to right, rgba(40, 167, 69, 0.05), white);
+}
+
+.alert-danger {
+  border-left: 4px solid #dc3545;
+  background: linear-gradient(to right, rgba(220, 53, 69, 0.05), white);
+}
+
+.alert .btn-close {  /*мінімально видно різницю*/
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+}
+
+.alert .btn-close:hover {
+  opacity: 1;
+} 
+
+
+/*------------------------card-----------------------*/
+.card {
+  border-radius: 20px; 
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  overflow: hidden; 
+}
+
+.card-text {
+  font-weight: bold; 
+}
+
+.form-select {
+  border-radius: 8px;
+  border: 1px solid #ced4da;
+  padding: 0.5rem;
+  font-size: 1rem;
+  background-color: white;
+  transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+  appearance: none; /* Забирає стандартний вигляд у деяких браузерах */
+  cursor: pointer;
+}
+
+
+.form-select:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.25);
+  outline: none;
+}
+
+.form-select:hover {
+  border-color: #0b5ed7;
+}

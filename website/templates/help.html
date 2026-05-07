@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block title %}Допомога{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row">
+    <!-- Бічна навігація -->
+    <div class="col-lg-3 mb-4">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Категорії</h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="list-group list-group-flush">
+            <a href="#account" class="list-group-item list-group-item-action">Обліковий запис</a>
+            <a href="#voting" class="list-group-item list-group-item-action">Голосування</a>
+            <a href="#technical" class="list-group-item list-group-item-action">Технічні питання</a>
+            <a href="#privacy" class="list-group-item list-group-item-action">Конфіденційність</a>
+            <a href="#contact" class="list-group-item list-group-item-action">Зв'язатися з нами</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Основний контент -->
+    <div class="col-lg-9">
+      <div class="form-container">
+        <h1 class="mb-4 text-center">Питання та відповіді</h1>
+        
+        <!-- Розділ: Обліковий запис -->
+        <section id="account" class="mb-5">
+          <h3 class="border-bottom pb-2 mb-4">Обліковий запис</h3>
+          
+          <div class="accordion" id="accountAccordion">
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingOne">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                  Що робити, якщо я забув(-ла) пароль?
+                </button>
+              </h2>
+              <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accountAccordion">
+                <div class="accordion-body">
+                  <div class="alert alert-info mb-0">
+                    Нажаль, наразі функції скидання паролю нема. Щоб відновити доступ, надішліть нам повідомлення на <a href="mailto:support@example.com">support@example.com</a> і ми з вами зв'яжемося.
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingTwo">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                  Як видалити свій акаунт?
+                </button>
+              </h2>
+              <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accountAccordion">
+                <div class="accordion-body">
+                  <div class="alert alert-warning mb-0">
+                    Для видалення облікового запису, будь ласка, напишіть нам на <a href="mailto:support@example.com">support@example.com</a>, вказавши свій email та бажання видалити акаунт.
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                  Як змінити особисті дані в профілі?
+                </button>
+              </h2>
+              <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accountAccordion">
+                <div class="accordion-body">
+                  Щоб змінити свої особисті дані:
+                  <ol>
+                    <li>Увійдіть до свого облікового запису</li>
+                    <li>Натисніть на своє ім'я у верхньому правому куті екрану</li>
+                    <li>Виберіть "Налаштування профілю"</li>
+                    <li>Внесіть необхідні зміни</li>
+                    <li>Натисніть "Зберегти зміни"</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- Розділ: Голосування -->
+        <section id="voting" class="mb-5">
+          <h3 class="border-bottom pb-2 mb-4">Голосування</h3>
+          
+          <div class="accordion" id="votingAccordion">
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingFour">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="true" aria-controls="collapseFour">
+                  Як створити нове голосування?
+                </button>
+              </h2>
+              <div id="collapseFour" class="accordion-collapse collapse show" aria-labelledby="headingFour" data-bs-parent="#votingAccordion">
+                <div class="accordion-body">
+                  <p>Для створення нового голосування:</p>
+                  <ol>
+                    <li>Натисніть кнопку "Створити голосування" на головній сторінці</li>
+                    <li>Заповніть форму з питанням та варіантами відповідей</li>
+                    <li>Налаштуйте параметри голосування (публічне/приватне, термін дії)</li>
+                    <li>Натисніть "Опублікувати"</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+            
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingFive">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                  Хто може брати участь у голосуванні?
+                </button>
+              </h2>
+              <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#votingAccordion">
+                <div class="accordion-body">
+                  <p>Залежно від налаштувань голосування:</p>
+                  <ul>
+                    <li><strong>Публічне голосування</strong> - доступне всім зареєстрованим користувачам</li>
+                    <li><strong>Приватне голосування</strong> - доступне лише тим, кому надіслано спеціальне посилання</li>
+                    <li><strong>Голосування групи</strong> - доступне тільки учасникам конкретної групи</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- Розділ: Технічні питання -->
+        <section id="technical" class="mb-5">
+          <h3 class="border-bottom pb-2 mb-4">Технічні питання</h3>
+          
+          <div class="accordion" id="technicalAccordion">
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingSix">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSix" aria-expanded="true" aria-controls="collapseSix">
+                  Які браузери підтримуються?
+                </button>
+              </h2>
+              <div id="collapseSix" class="accordion-collapse collapse show" aria-labelledby="headingSix" data-bs-parent="#technicalAccordion">
+                <div class="accordion-body">
+                  <p>Наш сайт підтримує такі браузери:</p>
+                  <ul>
+                    <li>Google Chrome (остання та попередня версії)</li>
+                    <li>Mozilla Firefox (остання та попередня версії)</li>
+                    <li>Safari (остання та попередня версії)</li>
+                    <li>Microsoft Edge (остання версія)</li>
+                  </ul>
+                  <p>Для найкращого досвіду користування рекомендуємо використовувати останню версію будь-якого з цих браузерів.</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingSeven">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSeven" aria-expanded="false" aria-controls="collapseSeven">
+                  Сайт не працює на моєму пристрої. Що робити?
+                </button>
+              </h2>
+              <div id="collapseSeven" class="accordion-collapse collapse" aria-labelledby="headingSeven" data-bs-parent="#technicalAccordion">
+                <div class="accordion-body">
+                  <p>Якщо у вас виникають проблеми з роботою сайту:</p>
+                  <ol>
+                    <li>Перевірте, чи використовуєте ви підтримуваний браузер</li>
+                    <li>Спробуйте очистити кеш та файли cookie вашого браузера</li>
+                    <li>Переконайтеся, що у вас увімкнений JavaScript</li>
+                    <li>Спробуйте відкрити сайт в режимі інкогніто</li>
+                  </ol>
+                  <p>Якщо проблема залишається, будь ласка, повідомте нам про неї на <a href="mailto:support@example.com">support@example.com</a>, вказавши:</p>
+                  <ul>
+                    <li>Ваш пристрій (комп'ютер, телефон, планшет)</li>
+                    <li>Браузер та його версію</li>
+                    <li>Опис проблеми та скріншот, якщо можливо</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- Розділ: Конфіденційність -->
+        <section id="privacy" class="mb-5">
+          <h3 class="border-bottom pb-2 mb-4">Конфіденційність</h3>
+          
+          <div class="accordion" id="privacyAccordion">
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingEight">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEight" aria-expanded="true" aria-controls="collapseEight">
+                  Як захищені мої особисті дані?
+                </button>
+              </h2>
+              <div id="collapseEight" class="accordion-collapse collapse show" aria-labelledby="headingEight" data-bs-parent="#privacyAccordion">
+                <div class="accordion-body">
+                  <p>Ми серйозно ставимося до конфіденційності ваших даних:</p>
+                  <ul>
+                    <li>Всі дані передаються через захищене з'єднання (HTTPS)</li>
+                    <li>Паролі зберігаються в зашифрованому вигляді</li>
+                    <li>Ми не передаємо ваші особисті дані третім сторонам</li>
+                    <li>Ви завжди можете видалити свій акаунт та пов'язані дані</li>
+                  </ul>
+                  <p>Детальніше про обробку даних можна прочитати в нашій <a href="/privacy">Політиці конфіденційності</a>.</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingNine">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseNine" aria-expanded="false" aria-controls="collapseNine">
+                  Чи можу я голосувати анонімно?
+                </button>
+              </h2>
+              <div id="collapseNine" class="accordion-collapse collapse" aria-labelledby="headingNine" data-bs-parent="#privacyAccordion">
+                <div class="accordion-body">
+                  <p>Так, у нас є опція анонімного голосування. При створенні голосування автор може вибрати режим "Анонімні результати", тоді:</p>
+                  <ul>
+                    <li>Імена учасників голосування не будуть відображатися</li>
+                    <li>Будуть показані лише загальні статистичні дані</li>
+                    <li>Навіть автор голосування не зможе побачити, хто як голосував</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        <!-- Розділ: Зв'язатися з нами -->
+        <section id="contact" class="mb-5">
+          <h3 class="border-bottom pb-2 mb-4">Зв'язатися з нами</h3>
+          
+          <div class="row">
+            <div class="col-md-6 mb-4">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h5 class="card-title">Технічна підтримка</h5>
+                  <p class="card-text mb-3">Виникли проблеми з використанням сервісу?</p>
+                  <p><i class="bi bi-envelope-fill me-2"></i> <a href="mailto:support@example.com">support@example.com</a></p>
+                  <p><i class="bi bi-clock-fill me-2"></i> Відповідь протягом 24 годин</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-6 mb-4">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h5 class="card-title">Співпраця</h5>
+                  <p class="card-text mb-3">Пропозиції для бізнесу та партнерства</p>
+                  <p><i class="bi bi-envelope-fill me-2"></i> <a href="mailto:business@example.com">business@example.com</a></p>
+                  <p><i class="bi bi-clock-fill me-2"></i> Відповідь протягом 48 годин</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

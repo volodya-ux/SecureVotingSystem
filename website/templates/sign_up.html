@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Sign Up{% endblock %}
+{% block content %}
+
+
+<div class="d-flex justify-content-center align-items-center min-vh-100 py-5">
+
+  <form method="POST" class="w-100 form-container" style="max-width: 400px">
+    {{ form.hidden_tag() }}
+
+    <h3 class="text-center mb-4">Sign Up</h3>
+   
+    <div class="form-group mb-3">
+      <label for="email">Email Address</label>
+      {{ form.email(class="form-control", id="email", placeholder="Enter email", autocomplete="email") }}
+      {% for error in form.email.errors %}
+        <small class="text-danger d-block">{{ error }}</small>
+      {% endfor %}
+    </div>
+
+    <div class="form-group mb-3">
+      <label for="id_card_number">ID Card Number</label>
+      {{ form.id_card_number(class="form-control", id="id_card_number", placeholder="Enter ID card number") }}
+      {% for error in form.id_card_number.errors %}
+        <small class="text-danger d-block">{{ error }}</small>
+      {% endfor %}
+    </div>
+
+    <div class="form-group mb-3">
+      <label for="password">Password</label>
+      {{ form.password(class="form-control", id="password", placeholder="Enter password", autocomplete="new-password") }}
+      {% for error in form.password.errors %}
+        <small class="text-danger d-block">{{ error }}</small>
+      {% endfor %}
+    </div>
+
+    <div class="form-group mb-3">
+      <label for="confirm_password">Confirm Password</label>
+      {{ form.confirm_password(class="form-control", id="confirm_password", placeholder="Confirm password") }}
+      {% for error in form.confirm_password.errors %}
+        <small class="text-danger d-block">{{ error }}</small>
+      {% endfor %}
+    </div>
+
+    <div class="form-group mb-3">
+      {{ form.recaptcha }}
+      {% for error in form.recaptcha.errors %}
+        <small class="text-danger d-block">{{ error }}</small>
+      {% endfor %}
+    </div>
+    
+
+    <div class="d-grid mb-3">
+      {{ form.submit(class="btn btn-primary btn-lg w-100") }}
+    </div>
+
+    <p class="text-center mt-2">
+      Already registered?
+      <a href="{{ url_for('auth.login') }}" class="text-decoration-none">Login now</a>
+    </p>
+  </form>
+</div>
+{% endblock %}

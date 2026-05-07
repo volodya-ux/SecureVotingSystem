@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Статус верифікації{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-center align-items-center min-vh-100 py-5">
+  <div class="container" style="max-width: 600px;">
+    <div class="position-absolute top-0 start-0 m-3">
+      <a href="{{ url_for('views.index') }}" class="btn btn-primary">
+        ← На головну
+      </a>
+    </div>
+    <div class="card shadow">
+      <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">Статус верифікації документів</h4>
+      </div>
+      <div class="card-body text-center">
+        {% if current_user.id_verification_status == 'pending' %}
+          <div class="mb-4">
+            <i class="bi bi-hourglass-split text-warning" style="font-size: 3rem;"></i>
+            <h2 class="mt-3">Очікується перевірка</h2>
+            <p class="mb-4">
+              Ваш документ на перевірці у адміністратора. Це може зайняти деякий час.
+              Ми надішлемо повідомлення на вашу електронну пошту після перевірки.
+            </p>
+          </div>
+          
+          <div class="mt-4">
+            <h5>Завантажений документ:</h5>
+            {% if current_user.id_verification_image %}
+              <div class="mt-3 mb-4">
+                <img src="{{ url_for('static', filename=current_user.id_verification_image) }}" class="img-fluid border rounded" style="max-height: 300px;">
+              </div>
+            {% endif %}
+          </div>
+          
+        {% elif current_user.id_verification_status == 'approved' %}
+          <div class="mb-4">
+            <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+            <h2 class="mt-3">Верифікацію пройдено!</h2>
+            <p class="mb-4">
+              Ваш документ успішно верифіковано. Тепер ви можете повноцінно користуватися системою голосування.
+            </p>
+          </div>
+          
+          <a href="{{ url_for('views.home') }}" class="btn btn-primary">Перейти до системи</a>
+          
+        {% elif current_user.id_verification_status == 'rejected' %}
+          <div class="mb-4">
+            <i class="bi bi-x-circle-fill text-danger" style="font-size: 3rem;"></i>
+            <h2 class="mt-3">Верифікацію відхилено</h2>
+            <p class="mb-4">
+              На жаль, ваш документ було відхилено.
+              {% if current_user.id_verification_notes %}
+                <br><strong>Причина:</strong> {{ current_user.id_verification_notes }}
+              {% endif %}
+            </p>
+          </div>
+          
+          <a href="{{ url_for('auth.upload_document') }}" class="btn btn-primary">Завантажити новий документ</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

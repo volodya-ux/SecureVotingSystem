@@ -1,0 +1,202 @@
+{% extends "admin_home.html" %}
+{% block title %}Запуск голосування{% endblock %}
+{% block main_content %}
+<h1 class="text-center mb-4">Запуск голосування</h1>
+
+<div class="form-container">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <div class="mb-4">
+        <label for="voting-select" class="form-label">Оберіть голосування для запуску</label>
+        <select class="form-select" id="voting-select">
+            <option value="" selected>Виберіть голосування</option>
+            {% for voting in votings %}
+            <option value="{{ voting.id }}">{{ voting.title }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div id="voting-details" class="d-none">
+        <h3 class="mb-3">Інформація про голосування</h3>
+        <div class="mb-3">
+            <label class="fw-bold">Назва:</label>
+            <p id="voting-title"></p>
+        </div>
+        <div class="mb-3">
+            <label class="fw-bold">Опис:</label>
+            <p id="voting-description"></p>
+        </div>
+        <div class="mb-3">
+            <label class="fw-bold">Час початку:</label>
+            <p id="voting-start-time"></p>
+        </div>
+        <div class="mb-3">
+            <label class="fw-bold">Час закінчення:</label>
+            <p id="voting-end-time"></p>
+        </div>
+
+        <h4 class="mb-3 mt-4">Кандидати:</h4>
+        <div id="candidates-list" class="mb-4">
+            <!-- Список кандидатів буде відображатися тут -->
+        </div>
+
+        <h4 class="mb-3 mt-4">Виборці:</h4>
+        <div id="voters-list" class="mb-4">
+            <!-- Список виборців буде відображатися тут -->
+        </div>
+
+        <button id="start-voting-btn" class="btn btn-primary mt-3">Запустити голосування</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const votingSelect = document.getElementById('voting-select');
+    const votingDetails = document.getElementById('voting-details');
+    const startVotingBtn = document.getElementById('start-voting-btn');
+    
+    let currentVotingId = null;
+
+    votingSelect.addEventListener('change', function() {
+        const votingId = this.value;
+        
+        if (votingId) {
+            currentVotingId = votingId;
+            fetchVotingDetails(votingId);
+        } else {
+            votingDetails.classList.add('d-none');
+        }
+    });
+
+    startVotingBtn.addEventListener('click', function() {
+        if (currentVotingId) {
+            startVoting(currentVotingId);
+        }
+    });
+
+    function fetchVotingDetails(votingId) {
+        fetch(`/get_voting_details/${votingId}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Помилка завантаження даних');
+                }
+                return response.json();
+            })
+            .then(data => {
+                displayVotingDetails(data);
+                votingDetails.classList.remove('d-none');
+            })
+            .catch(error => {
+                console.error('Помилка:', error);
+                alert('Не вдалося завантажити дані голосування');
+            });
+    }
+
+    function displayVotingDetails(data) {
+        // Заповнюємо основну інформацію
+        document.getElementById('voting-title').textContent = data.title;
+        document.getElementById('voting-description').textContent = data.description || 'Немає опису';
+        
+        // Форматуємо дату та час
+        const startDate = new Date(data.start_time);
+        const endDate = new Date(data.end_time);
+        
+        document.getElementById('voting-start-time').textContent = startDate.toLocaleString();
+        document.getElementById('voting-end-time').textContent = endDate.toLocaleString();
+        
+        // Відображаємо кандидатів
+        const candidatesList = document.getElementById('candidates-list');
+        candidatesList.innerHTML = '';
+        
+        if (data.candidates && data.candidates.length > 0) {
+            const candidatesTable = document.createElement('table');
+            candidatesTable.className = 'table table-striped';
+            
+            const thead = document.createElement('thead');
+            thead.innerHTML = `
+                <tr>
+                    <th>Ім'я</th>
+                    <th>Партія</th>
+                </tr>
+            `;
+            candidatesTable.appendChild(thead);
+            
+            const tbody = document.createElement('tbody');
+            data.candidates.forEach(candidate => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${candidate.name}</td>
+                    <td>${candidate.party || 'Немає'}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            candidatesTable.appendChild(tbody);
+            candidatesList.appendChild(candidatesTable);
+        } else {
+            candidatesList.innerHTML = '<p>Кандидати відсутні</p>';
+        }
+        
+        // Відображаємо виборців
+        const votersList = document.getElementById('voters-list');
+        votersList.innerHTML = '';
+        
+        if (data.voters && data.voters.length > 0) {
+            const votersTable = document.createElement('table');
+            votersTable.className = 'table table-striped';
+            
+            const thead = document.createElement('thead');
+            thead.innerHTML = `
+                <tr>
+                    <th>ID</th>
+                    <th>Номер ID картки</th>
+                    <th>Email</th>
+                </tr>
+            `;
+            votersTable.appendChild(thead);
+            
+            const tbody = document.createElement('tbody');
+            data.voters.forEach(voter => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${voter.id}</td>
+                    <td>${voter.id_card_number}</td>
+                    <td>${voter.email}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            votersTable.appendChild(tbody);
+            votersList.appendChild(votersTable);
+        } else {
+            votersList.innerHTML = '<p>Виборці відсутні</p>';
+        }
+    }
+
+    function startVoting(votingId) {
+        startVotingBtn.disabled = true;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        fetch('/api/start_voting', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({ voting_id: votingId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert(data.message);
+            window.location.reload();
+        })
+        .catch(error => {
+            console.error('Помилка:', error);
+            alert(error.message);
+        })
+        .finally(() => {
+            startVotingBtn.disabled = false;
+        });
+
+            }
+        });
+</script>
+{% endblock %}

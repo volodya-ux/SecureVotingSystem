@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+
+{% block title %}Результати голосування{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col">
+            <h2>Результати голосування: {{ voting.title }}</h2>
+            <p class="text-muted">{{ voting.description }}</p>
+            
+            <div class="card my-4">
+                <div class="card-header">
+                    <h5>Офіційні результати</h5>
+                    <small>Розраховано: {{ calculated_at }}</small>
+                </div>
+                <div class="card-body">
+                    {% if results %}
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Кандидат</th>
+                                    <th>Партія</th>
+                                    <th>Кількість голосів</th>
+                                    <th>Відсоток</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set total_votes = namespace(value=0) %}
+                                {% for result in results %}
+                                    {% set total_votes.value = total_votes.value + result.votes %}
+                                {% endfor %}
+                                
+                                {% for result in results %}
+                                    <tr>
+                                        <td>{{ result.name }}</td>
+                                        <td>{{ result.party or '-' }}</td>
+                                        <td>{{ result.votes }}</td>
+                                        <td>
+                                            {% if total_votes.value > 0 %}
+                                                {{ ((result.votes / total_votes.value) * 100) | round(2) }}%
+                                            {% else %}
+                                                0%
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="2">Всього голосів:</th>
+                                    <th>{{ total_votes.value }}</th>
+                                    <th>100%</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    {% else %}
+                        <div class="alert alert-info">
+                            Голоси ще не були підраховані або немає жодного голосу.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                {% if user.is_admin %}
+                    <a href="{{ url_for('views.admin_home') }}" class="btn btn-primary">Назад до адмін-панелі</a>
+                {% else %}
+                    <a href="{{ url_for('views.my_votings') }}" class="btn btn-primary">Назад до списку голосувань</a>
+                {% endif %}
+            </div>
+
+            {# ═══════════════════════════════════════════════════════════════
+               Блок Decryption Proofs — Universal Verifiability
+               Показується лише якщо агентство повернуло докази.
+               decryption_proofs — dict: {candidate_id_str: {aggregated_C1, aggregated_C2, M_point, proof: {c, s}} | null}
+               ═══════════════════════════════════════════════════════════════ #}
+            {% if decryption_proofs %}
+            <div class="card mt-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <i class="bi bi-shield-check text-success me-2"></i>
+                        <strong>Криптографічні докази дешифрування</strong>
+                        <span class="badge bg-success ms-2">Universal Verifiability</span>
+                    </div>
+                    <button class="btn btn-outline-secondary btn-sm"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#decryptionProofsCollapse"
+                            aria-expanded="false">
+                        Показати / Приховати
+                    </button>
+                </div>
+                <div class="collapse" id="decryptionProofsCollapse">
+                    <div class="card-body">
+                        <p class="text-muted small mb-3">
+                            Ці докази з нульовим розголошенням (Chaum-Pedersen Decryption Proofs) математично
+                            підтверджують, що виборче агентство використало правильний приватний ключ для
+                            дешифрування саме тих агрегованих шифротекстів, які лежать на Public Bulletin Board.
+                            Будь-який незалежний аудитор може перевірити їх за допомогою публічного ключа виборів.
+                        </p>
+
+                        {# Акордеон — по одному запису на кандидата #}
+                        <div class="accordion" id="proofsAccordion">
+                            {% for result in results %}
+                            {% set proof_entry = decryption_proofs.get(result.candidate_id | string) %}
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="proofHead-{{ result.candidate_id }}">
+                                    <button class="accordion-button collapsed" type="button"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#proofBody-{{ result.candidate_id }}"
+                                            aria-expanded="false">
+                                        <span class="me-2">
+                                            {% if proof_entry %}
+                                                <i class="bi bi-check-circle-fill text-success"></i>
+                                            {% else %}
+                                                <i class="bi bi-x-circle-fill text-danger"></i>
+                                            {% endif %}
+                                        </span>
+                                        {{ result.name }}
+                                        <span class="text-muted ms-2 small">(ID {{ result.candidate_id }})</span>
+                                        {% if not proof_entry %}
+                                            <span class="badge bg-danger ms-2">Доказ відсутній</span>
+                                        {% endif %}
+                                    </button>
+                                </h2>
+                                <div id="proofBody-{{ result.candidate_id }}"
+                                     class="accordion-collapse collapse"
+                                     data-bs-parent="#proofsAccordion">
+                                    <div class="accordion-body p-0">
+                                        {% if proof_entry %}
+                                        <div class="p-3">
+                                            {# Структуровані поля — зручніші для читання ніж сирий JSON #}
+                                            <div class="row g-2 mb-3">
+                                                <div class="col-12">
+                                                    <label class="form-label text-muted small mb-1">
+                                                        Агрегований C₁ (сума всіх r·G цього кандидата):
+                                                    </label>
+                                                    <code class="d-block bg-light p-2 rounded small text-break">
+                                                        {{ proof_entry.aggregated_C1 }}
+                                                    </code>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label text-muted small mb-1">
+                                                        Агрегований C₂ (сума всіх r·Y + v·G):
+                                                    </label>
+                                                    <code class="d-block bg-light p-2 rounded small text-break">
+                                                        {{ proof_entry.aggregated_C2 }}
+                                                    </code>
+                                                </div>
+                                                <div class="col-12">
+                                                    <label class="form-label text-muted small mb-1">
+                                                        M (результат дешифрування = {{ result.votes }}·G):
+                                                    </label>
+                                                    <code class="d-block bg-light p-2 rounded small text-break">
+                                                        {{ proof_entry.M_point }}
+                                                    </code>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label text-muted small mb-1">
+                                                        Скаляр c (challenge):
+                                                    </label>
+                                                    <code class="d-block bg-light p-2 rounded small text-break">
+                                                        {{ proof_entry.proof.c }}
+                                                    </code>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label text-muted small mb-1">
+                                                        Скаляр s (відповідь):
+                                                    </label>
+                                                    <code class="d-block bg-light p-2 rounded small text-break">
+                                                        {{ proof_entry.proof.s }}
+                                                    </code>
+                                                </div>
+                                            </div>
+                                            {# Кнопка копіювання повного JSON для аудиторів #}
+                                            <button class="btn btn-sm btn-outline-secondary"
+                                                    onclick='copyProof({{ proof_entry | tojson }}, this)'>
+                                                <i class="bi bi-clipboard me-1"></i>Скопіювати JSON для аудиту
+                                            </button>
+                                        </div>
+                                        {% else %}
+                                        <div class="p-3">
+                                            <div class="alert alert-warning mb-0">
+                                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                                Доказ дешифрування для цього кандидата відсутній.
+                                                Зверніться до адміністратора виборчого агентства.
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>{# /accordion #}
+
+                        {# Кнопка копіювання всіх доказів одразу #}
+                        <div class="mt-3 text-end">
+                            <button class="btn btn-sm btn-secondary"
+                                    onclick='copyAllProofs({{ decryption_proofs | tojson }}, this)'>
+                                <i class="bi bi-clipboard-data me-1"></i>Скопіювати всі докази (JSON)
+                            </button>
+                        </div>
+
+                    </div>{# /card-body #}
+                </div>{# /collapse #}
+            </div>{# /card #}
+            {% endif %}{# /if decryption_proofs #}
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * Копіює JSON одного доказу у буфер обміну.
+ */
+function copyProof(proofData, btn) {
+    navigator.clipboard.writeText(JSON.stringify(proofData, null, 2))
+        .then(() => {
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Скопійовано!';
+            btn.classList.replace('btn-outline-secondary', 'btn-outline-success');
+            setTimeout(() => {
+                btn.innerHTML = original;
+                btn.classList.replace('btn-outline-success', 'btn-outline-secondary');
+            }, 2500);
+        })
+        .catch(() => alert('Не вдалося скопіювати. Будь ласка, скопіюйте вручну.'));
+}
+
+/**
+ * Копіює повний словник усіх доказів голосування у буфер обміну.
+ */
+function copyAllProofs(allProofs, btn) {
+    navigator.clipboard.writeText(JSON.stringify(allProofs, null, 2))
+        .then(() => {
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Скопійовано!';
+            btn.classList.replace('btn-secondary', 'btn-success');
+            setTimeout(() => {
+                btn.innerHTML = original;
+                btn.classList.replace('btn-success', 'btn-secondary');
+            }, 2500);
+        })
+        .catch(() => alert('Не вдалося скопіювати. Будь ласка, скопіюйте вручну.'));
+}
+</script>
+{% endblock %}

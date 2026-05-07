@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+{% block title %}Історія голосувань{% endblock %}
+{% block content %}
+<div class="d-flex">
+  <div class="sidebar">
+    <div class="p-4 text-center border-bottom border-light">
+      <h5 class="mb-0">Вітаю, {{ user.email }}!</h5>
+    </div>
+    <ul class="nav flex-column px-3 mt-3">
+      <li class="nav-item mb-3">
+        <a class="nav-link d-flex align-items-center p-2 rounded sidebar-link" href="{{ url_for('views.my_votings') }}">
+          <i class="bi bi-chat-dots me-2"></i>
+          Голосування
+        </a>
+      </li>
+      <li class="nav-item mb-3">
+        <a class="nav-link d-flex align-items-center p-2 rounded sidebar-link active" href="{{ url_for('views.voting_history_user') }}">
+          <i class="bi bi-clock-history me-2"></i>
+          Історія голосувань
+        </a>
+      </li>
+    </ul>
+    <div class="mt-auto px-3 pb-4 border-top border-light">
+      <a class="nav-link d-flex align-items-center p-2 rounded sidebar-link mt-2" href="{{ url_for('auth.logout') }}">
+        <i class="bi bi-box-arrow-right me-2"></i>
+        Вийти
+      </a>
+    </div>
+  </div>
+
+  <div class="flex-grow-1 p-4 content">
+    <h2 class="text-center mb-4">Історія голосувань</h2>
+    
+    {% if completed_votings %}
+      <div class="row row-cols-1 row-cols-md-2 g-4">
+        {% for voting in completed_votings %}
+          <div class="col">
+            <div class="card h-100">
+              <div class="card-body">
+                <h5 class="card-title">{{ voting.title }}</h5>
+                <p class="card-text text-muted">
+                  Завершено: {{ voting.end_time.strftime('%d.%m.%Y о %H:%M') }}
+                </p>
+                <button class="btn btn-primary view-results-btn" data-voting-id="{{ voting.id }}">
+                  Переглянути результати
+                </button>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Модальне вікно для результатів -->
+      <div class="modal fade" id="resultsModal" tabindex="-1" aria-labelledby="resultsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="resultsModalLabel">Результати голосування</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <div id="loadingResults" class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Завантаження...</span>
+                </div>
+                <p>Отримання результатів...</p>
+              </div>
+              
+              <div id="resultsContent" style="display: none;">
+                <h4 id="votingTitle" class="mb-3"></h4>
+                <p id="votingDescription" class="text-muted mb-3"></p>
+                
+                <div class="alert alert-warning" id="validityWarning" style="display: none;">
+                  <i class="bi bi-exclamation-triangle me-2"></i>
+                  <span id="validityMessage"></span>
+                </div>
+                
+                <div class="card mb-4">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                      <span>Загальна кількість виборців:</span>
+                      <span id="totalVoters" class="fw-bold"></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                      <span>Проголосувало:</span>
+                      <span id="votesCast" class="fw-bold"></span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                      <span>Явка:</span>
+                      <span id="turnout" class="fw-bold"></span>
+                    </div>
+                  </div>
+                </div>
+                
+                <h5 class="mb-3">Розподіл голосів</h5>
+                <div id="resultsContainer"></div>
+              </div>
+              
+              <div id="errorResults" class="alert alert-danger" style="display: none;">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                <span id="errorMessage"></span>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрити</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    {% else %}
+      <div class="alert alert-info text-center">
+        <i class="bi bi-info-circle me-2"></i>
+        У вас ще немає завершених голосувань.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const resultsModal = new bootstrap.Modal(document.getElementById('resultsModal'));
+  
+  document.querySelectorAll('.view-results-btn').forEach(button => {
+    button.addEventListener('click', function() {
+      const votingId = this.getAttribute('data-voting-id');
+      
+      // Показуємо модальне вікно з індикатором завантаження
+      document.getElementById('loadingResults').style.display = 'block';
+      document.getElementById('resultsContent').style.display = 'none';
+      document.getElementById('errorResults').style.display = 'none';
+      resultsModal.show();
+      
+      // Запит на отримання результатів
+      fetch(`/get_user_voting_results/${votingId}`)
+        .then(response => {
+          if (!response.ok) {
+            return response.json().then(data => {
+              throw new Error(data.error || 'Помилка отримання результатів');
+            });
+          }
+          return response.json();
+        })
+        .then(data => {
+          // Приховуємо індикатор завантаження
+          document.getElementById('loadingResults').style.display = 'none';
+          document.getElementById('resultsContent').style.display = 'block';
+          
+          // Заповнюємо дані
+          document.getElementById('votingTitle').textContent = data.title;
+          document.getElementById('votingDescription').textContent = data.description;
+          document.getElementById('totalVoters').textContent = data.total_voters;
+          document.getElementById('votesCast').textContent = data.votes_cast;
+          document.getElementById('turnout').textContent = `${data.turnout}%`;
+          
+          // Показуємо попередження про валідність, якщо потрібно
+          if (!data.is_valid) {
+            document.getElementById('validityMessage').textContent = data.validity_message;
+            document.getElementById('validityWarning').style.display = 'block';
+          } else {
+            document.getElementById('validityWarning').style.display = 'none';
+          }
+          
+          // Очищаємо попередні результати
+          const resultsContainer = document.getElementById('resultsContainer');
+          resultsContainer.innerHTML = '';
+
+          // Словник доказів: {candidate_id_str: proofObj | null}
+          const proofs = data.decryption_proofs || {};
+          
+          // Додаємо результати для кожного кандидата
+          data.results.forEach(result => {
+            // Доказ для цього кандидата (ключ — рядковий ID, збігається з result.candidate_id)
+            const proof = proofs[result.candidate_id] || null;
+
+            // ── Формуємо блок доказу ──────────────────────────────────────
+            let proofHtml;
+            if (proof && proof.proof) {
+              // Доказ присутній — показуємо структуровані поля
+              proofHtml = `
+                <div class="mt-2">
+                  <a data-bs-toggle="collapse"
+                     href="#proof-${result.candidate_id}"
+                     role="button"
+                     aria-expanded="false"
+                     class="text-decoration-none small text-secondary">
+                    <i class="bi bi-shield-check me-1"></i>Криптографічний доказ дешифрування
+                  </a>
+                </div>
+                <div class="collapse" id="proof-${result.candidate_id}">
+                  <div class="bg-dark rounded p-3 mt-2 small" style="font-family: monospace;">
+                    <div class="mb-2">
+                      <span class="text-secondary">C₁ (агрегований):</span><br>
+                      <span class="text-success" style="word-break: break-all;">${proof.aggregated_C1}</span>
+                    </div>
+                    <div class="mb-2">
+                      <span class="text-secondary">C₂ (агрегований):</span><br>
+                      <span class="text-success" style="word-break: break-all;">${proof.aggregated_C2}</span>
+                    </div>
+                    <div class="mb-2">
+                      <span class="text-secondary">M = результат·G (${result.votes} голосів):</span><br>
+                      <span class="text-success" style="word-break: break-all;">${proof.M_point}</span>
+                    </div>
+                    <div class="mb-2">
+                      <span class="text-secondary">Chaum-Pedersen c:</span><br>
+                      <span class="text-warning" style="word-break: break-all;">${proof.proof.c}</span>
+                    </div>
+                    <div class="mb-3">
+                      <span class="text-secondary">Chaum-Pedersen s:</span><br>
+                      <span class="text-warning" style="word-break: break-all;">${proof.proof.s}</span>
+                    </div>
+                    <button class="btn btn-sm btn-outline-light"
+                            onclick='copyProofFromHistory(${JSON.stringify(proof)}, this)'>
+                      <i class="bi bi-clipboard me-1"></i>Скопіювати JSON
+                    </button>
+                  </div>
+                </div>`;
+            } else {
+              // Доказ відсутній — показуємо нейтральне попередження
+              proofHtml = `
+                <div class="mt-2">
+                  <span class="text-muted small">
+                    <i class="bi bi-question-circle me-1"></i>Доказ дешифрування недоступний
+                  </span>
+                </div>`;
+            }
+
+            // ── Формуємо картку результату ────────────────────────────────
+            const resultCard = document.createElement('div');
+            resultCard.className = 'card mb-3';
+            resultCard.innerHTML = `
+              <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                  <div>
+                    <strong>${result.candidate_name}</strong>
+                    <span class="text-muted ms-2">${result.party}</span>
+                  </div>
+                  <div>
+                    <span class="badge bg-primary">${result.votes} голосів (${result.percentage}%)</span>
+                  </div>
+                </div>
+                <div class="progress mb-2">
+                  <div class="progress-bar" role="progressbar"
+                       style="width: ${result.percentage}%"
+                       aria-valuenow="${result.percentage}"
+                       aria-valuemin="0"
+                       aria-valuemax="100"></div>
+                </div>
+                ${proofHtml}
+              </div>`;
+            resultsContainer.appendChild(resultCard);
+          });
+        })
+        .catch(error => {
+          // Показуємо помилку
+          document.getElementById('loadingResults').style.display = 'none';
+          document.getElementById('errorResults').style.display = 'block';
+          document.getElementById('errorMessage').textContent = error.message;
+        });
+    });
+  });
+});
+
+/**
+ * Копіює JSON доказу у буфер обміну.
+ * Окрема функція (не анонімна) щоб уникнути проблем з inline onclick.
+ */
+function copyProofFromHistory(proofData, btn) {
+  navigator.clipboard.writeText(JSON.stringify(proofData, null, 2))
+    .then(() => {
+      const original = btn.innerHTML;
+      btn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Скопійовано!';
+      btn.classList.replace('btn-outline-light', 'btn-outline-success');
+      setTimeout(() => {
+        btn.innerHTML = original;
+        btn.classList.replace('btn-outline-success', 'btn-outline-light');
+      }, 2500);
+    })
+    .catch(() => alert('Не вдалося скопіювати. Будь ласка, скопіюйте вручну.'));
+}
+</script>
+{% endblock %}

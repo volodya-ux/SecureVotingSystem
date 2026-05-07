@@ -1,0 +1,430 @@
+{% extends "home.html" %}
+
+
+{% block title %}{{ voting.title }}{% endblock %}
+
+
+{% block main_content %}
+<div class="container mt-4">
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h3>{{ voting.title }}</h3>
+        </div>
+        <div class="card-body">
+            <h5>Опис:</h5>
+            <p>{{ voting.description }}</p>
+
+
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Ім'я кандидата</th>
+                        <th>Партія</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for candidate in candidates %}
+                        <tr>
+                            <td>{{ candidate.name }}</td>
+                            <td>{{ candidate.party or 'Незалежний' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+
+            <div class="alert alert-warning mt-3">
+                <h5>Час, що залишився:</h5>
+                <div id="countdown">
+                    <span id="days">{{ time_left.days }}</span> днів,
+                    <span id="hours">{{ time_left.hours }}</span> годин,
+                    <span id="minutes">{{ time_left.minutes }}</span> хвилин
+                </div>
+            </div>
+
+
+            <form id="voteForm" method="POST">
+                {{ form.hidden_tag() }}
+                <div class="form-group mb-3">
+                    {{ form.selected_candidate.label }}
+                    {{ form.selected_candidate(class="form-select", required=True) }}
+                </div>
+                <button type="button" id="submitVote" class="btn btn-primary btn-block">Проголосувати</button>
+            </form>
+           
+            <div id="loadingIndicator" class="mt-3 d-none">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Завантаження...</span>
+                </div>
+                <span class="ms-2">Обробка вашого голосу...</span>
+            </div>
+
+            <!-- ═══════════════════════════════════════════════════════
+                 Блок підтвердження голосу з Tracking Code
+                 ═══════════════════════════════════════════════════════ -->
+            <div id="voteSuccessBlock" class="mt-4 d-none">
+                <div class="alert alert-success border-0 shadow-sm p-4">
+
+                    <div class="d-flex align-items-center mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                             fill="currentColor" class="bi bi-patch-check-fill text-success me-3 flex-shrink-0"
+                             viewBox="0 0 16 16">
+                            <path d="M10.067.87a2.89 2.89 0 0 0-4.134 0l-.622.638-.89-.011a2.89 2.89 0 0 0-2.924
+                                     2.924l.01.89-.636.622a2.89 2.89 0 0 0 0 4.134l.637.622-.011.89a2.89 2.89 0 0 0
+                                     2.924 2.924l.89-.01.622.636a2.89 2.89 0 0 0 4.134 0l.622-.637.89.011a2.89 2.89
+                                     0 0 0 2.924-2.924l-.01-.89.636-.622a2.89 2.89 0 0 0 0-4.134l-.637-.622.011-.89a2.89
+                                     2.89 0 0 0-2.924-2.924l-.89.01-.622-.636zm.287 5.984-3 3a.5.5 0 0 1-.708
+                                     0l-1.5-1.5a.5.5 0 1 1 .708-.708L7 8.793l2.646-2.647a.5.5 0 0 1 .708.708z"/>
+                        </svg>
+                        <h4 class="mb-0 text-success">Ваш голос успішно зараховано!</h4>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <p class="mb-2">
+                        Нижче наведено ваш унікальний криптографічний ідентифікатор бюлетеня.
+                    </p>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            🔐 Tracking Code (SHA-384 вашого бюлетеня):
+                        </label>
+                        <div class="input-group">
+                            <code id="trackingCodeDisplay"
+                                  class="form-control font-monospace bg-light text-break"
+                                  style="font-size: 0.80rem; word-break: break-all; white-space: normal;
+                                         min-height: 3.5rem; display: flex; align-items: center; padding: 0.5rem 0.75rem;">
+                            </code>
+                            <button class="btn btn-outline-secondary"
+                                    type="button"
+                                    id="copyTrackingCodeBtn"
+                                    title="Скопіювати код">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                     fill="currentColor" class="bi bi-clipboard" viewBox="0 0 16 16">
+                                    <path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0
+                                             2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0
+                                             1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/>
+                                    <path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0
+                                             1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5
+                                             1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0
+                                             9.5 0h-3z"/>
+                                </svg>
+                                <span id="copyBtnLabel" class="ms-1">Копіювати</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning border-warning d-flex align-items-start mb-3" role="alert">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                             fill="currentColor" class="bi bi-exclamation-triangle-fill flex-shrink-0 me-2 mt-1"
+                             viewBox="0 0 16 16">
+                            <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091
+                                     1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982
+                                     1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0
+                                     1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+                        </svg>
+                        <div>
+                            <strong>Обов'язково збережіть цей код!</strong><br>
+                            Це ваш єдиний криптографічний доказ для перевірки голосу.
+                            Знайдіть свій Tracking Code у
+                            <strong>Public Bulletin Board</strong> за адресою:
+                            <code>/bulletin_board/{{ voting.id }}</code> —
+                            щоб переконатися, що ваш зашифрований бюлетень
+                            збережено без змін.
+                        </div>
+                    </div>
+
+                    <div id="trackingCodeMismatchWarning" class="alert alert-danger d-none" role="alert">
+                        <strong>⚠️ Увага: невідповідність кодів!</strong><br>
+                        Tracking Code, отриманий від сервера, відрізняється від локально обчисленого.
+                        Це може свідчити про підміну бюлетеня під час передачі.
+                        Зверніться до адміністратора виборів.
+                    </div>
+
+                    <a href="{{ url_for('views.my_votings') }}" class="btn btn-primary mt-2">
+                        Повернутися до моїх голосувань
+                    </a>
+                </div>
+            </div>
+            <!-- ════════════════════════════════════════════════════════ -->
+
+        </div>
+    </div>
+</div>
+
+
+<!--
+    ═══════════════════════════════════════════════════════════════════════
+    Importmap — оголошуємо обидві залежності для ESM-модулів.
+
+    @noble/curves/p256       — EC-арифметика для ElGamal + ZKP (без змін)
+    @cloudflare/blindrsa-ts  — RFC 9474 RSABSSA-SHA384-PSS-Randomized
+
+    Обидві бібліотеки підтягуються через esm.sh, який конвертує npm-пакети
+    в браузерно-сумісний ESM без жодного локального кроку збирання.
+
+    Якщо esm.sh недоступний або заблокований корпоративним проксі —
+    замініть ці URL на локально зібраний bundle (webpack/rollup/esbuild).
+    ═══════════════════════════════════════════════════════════════════════
+-->
+<script type="importmap">
+{
+  "imports": {
+    "@noble/curves/p256":        "https://esm.sh/@noble/curves@1.8.1/p256",
+    "@cloudflare/blindrsa-ts":   "https://esm.sh/@cloudflare/blindrsa-ts"
+  }
+}
+</script>
+
+<script>
+    function updateCountdown() {
+        let daysElem    = document.getElementById('days');
+        let hoursElem   = document.getElementById('hours');
+        let minutesElem = document.getElementById('minutes');
+
+        let days    = parseInt(daysElem.innerText);
+        let hours   = parseInt(hoursElem.innerText);
+        let minutes = parseInt(minutesElem.innerText);
+
+        if (days === 0 && hours === 0 && minutes === 0) { location.reload(); return; }
+
+        if (minutes > 0) {
+            minutes--;
+        } else {
+            minutes = 59;
+            if (hours > 0) { hours--; }
+            else if (days > 0) { days--; hours = 23; }
+        }
+
+        daysElem.innerText    = days;
+        hoursElem.innerText   = hours;
+        minutesElem.innerText = minutes;
+    }
+
+    setInterval(updateCountdown, 60000);
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     Логіка голосування — ElGamal + RFC 9474 сліпий підпис
+     ═══════════════════════════════════════════════════════════════════════════ -->
+
+{# Передаємо Jinja-змінні у глобальний об'єкт до того, як завантажиться модуль #}
+<script>
+  window.VOTING_CONFIG = {
+    votingId:    {{ voting.id }},
+    csrfToken:   "{{ csrf_token() }}",
+    candidateIds: {{ candidates | map(attribute='id') | list | tojson }},
+  };
+</script>
+
+<script type="module">
+  import { SecureVoting } from "{{ url_for('static', filename='elgamal_crypto.js') }}";
+
+  const { votingId, csrfToken, candidateIds } = window.VOTING_CONFIG;
+
+  /**
+   * Повний процес голосування (RFC 9474):
+   *
+   *  1.  Завантаження ключів (паралельно)
+   *  2.  Формування вектора голосування 0/1
+   *  3.  ElGamal-шифрування кожного голосу + ZKP
+   *  4.  Обчислення Tracking Code — SHA-384(cipherJson) до засліплення
+   *
+   *  ── RFC 9474 Blind Signature ──────────────────────────────────────────
+   *  5.  prepare(msg) — 32 random bytes || msg_bytes        [§4.1]
+   *      blind(pk, prepared_msg) — PSS-encode + multiply r  [§4.2]
+   *      Отримуємо blindedMsgB64url і preparedMsgB64 для передачі агентству.
+   *
+   *  6.  Хеш ID-картки → voterIdHash
+   *  7.  POST /sign_ballot → реєстратор виконує BlindSign(sk, blinded_msg)
+   *
+   *  8.  finalize(pk, prepared_msg, blind_sig, inv)          [§4.4]
+   *      Знімаємо маскування, отримуємо стандартний RSASSA-PSS підпис.
+   *  ─────────────────────────────────────────────────────────────────────
+   *
+   *  9.  Локальна verify(pk, sig, prepared_msg)             [§4.5]
+   *  10. POST /proxy/cast_vote — encrypted_ballot + signature + prepared_message
+   *  11. Zero-Trust: порівнюємо tracking_code від сервера з локальним.
+   */
+  async function performVoting(selectedCandidateId, idCardNumber) {
+    try {
+      document.getElementById('loadingIndicator').classList.remove('d-none');
+      document.getElementById('submitVote').disabled = true;
+
+      const sv = new SecureVoting(votingId, candidateIds);
+
+      // ── 1. Отримуємо ключі паралельно ─────────────────────────────────────
+      console.log('[1] Отримання ключів…');
+      const [encKey] = await Promise.all([
+        sv.fetchEncryptionPublicKey(),
+        sv.fetchRegistrarPublicKey(),   // зберігає CryptoKey всередині sv
+      ]);
+
+      // ── 2. Формуємо вектор голосування ────────────────────────────────────
+      console.log('[2] Формування бюлетеня…');
+      const ballot = sv.generateBallot(selectedCandidateId);
+      console.log('    Вектор голосів:', ballot.votes);
+
+      // ── 3. ElGamal-шифрування ─────────────────────────────────────────────
+      console.log('[3] Шифрування ElGamal + ZKP…');
+      const encryptedBallot = await sv.encryptBallot(ballot, encKey);
+      const cipherJson      = JSON.stringify(encryptedBallot);
+
+      // ── 4. Tracking Code (SHA-384 зашифрованого бюлетеня) ─────────────────
+      // Обчислюється ДО засліплення і не залежить від RFC 9474-стану.
+      // Сервер обчислює той самий хеш незалежно (Zero Trust).
+      console.log('[4] Обчислення Tracking Code…');
+      const trackingCode = await sv.computeTrackingCode(cipherJson);
+      console.log('    Tracking Code:', trackingCode);
+
+      // ── 5. RFC 9474: prepare() + blind() ──────────────────────────────────
+      //
+      // sv.blindBallot() виконує:
+      //   prepared_msg = 32_random_bytes || UTF8(cipherJson)   [RFC §4.1]
+      //   {blindedMsg, inv} = blind(pk, prepared_msg)          [RFC §4.2]
+      //
+      // Повертає:
+      //   blindedB64url  — засліплене повідомлення для реєстратора
+      //   preparedMsgB64 — base64 prepared_message для агентства (обов'язково!)
+      //
+      // ЧОМУ prepared_message потрібен агентству:
+      //   Підпис верифікується відносно prepared_message (32 rand + cipherJson),
+      //   а не відносно cipherJson окремо. Без prepared_message агентство не може
+      //   перевірити PSS-підпис.
+      console.log('[5] RFC 9474: prepare + blind…');
+      const { blindedB64url, preparedMsgB64 } = await sv.blindBallot(cipherJson);
+
+      // ── 6. Хеш ID-картки ──────────────────────────────────────────────────
+      const voterIdHash = await sv.hashIdCard(idCardNumber);
+
+      // ── 7. Запит сліпого підпису у реєстратора ────────────────────────────
+      console.log('[7] Запит сліпого підпису…');
+      const signResp = await sv.requestBallotSignature(blindedB64url, voterIdHash);
+      if (!signResp.signature) throw new Error('Реєстратор не видав підпис.');
+
+      // ── 8. RFC 9474: finalize() ───────────────────────────────────────────
+      //
+      // sv.finalizeSignature() виконує:
+      //   sig = blind_sig * inv mod n          [RFC §4.4]
+      //   внутрішня RSASSA-PSS-VERIFY(pk, prepared_msg, sig)
+      //   Якщо перевірка не пройшла — кидає 'invalid signature'.
+      console.log('[8] RFC 9474: finalize (unblind + verify)…');
+      const { signatureB64url } = await sv.finalizeSignature(signResp.signature);
+
+      // ── 9. Незалежна локальна верифікація ─────────────────────────────────
+      console.log('[9] Локальна RFC 9474 верифікація…');
+      const isValid = await sv.verifyBlindSignature(signatureB64url);
+      if (!isValid) {
+        throw new Error('Підпис бюлетеня недійсний. Спробуйте знову або зверніться до адміністратора.');
+      }
+      console.log('    Підпис дійсний ✓');
+
+      // ── 10. Відправка голосу через анонімний канал ─────────────────────────
+      //
+      // НОВЕ ПОЛЕ: prepared_message — обов'язкове для PSS-верифікації на агентстві.
+      // Агентство перевіряє:
+      //   a) prepared_message[32:] == UTF8(encrypted_ballot)  (integrity check)
+      //   b) public_key.verify(sig, prepared_message, PSS(SHA384, salt=48))
+      console.log('[10] Відправка голосу…');
+      const response = await fetch('https://127.0.0.1:5000/proxy/cast_vote', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
+        },
+        body: JSON.stringify({
+          encrypted_ballot:  cipherJson,
+          signature:         signatureB64url,
+          prepared_message:  preparedMsgB64,   // ← новий обов'язковий параметр
+          voting_id:         votingId,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Помилка відправки голосу');
+      }
+
+      const responseData = await response.json();
+
+      // ── 11. Zero Trust: порівняння tracking code ───────────────────────────
+      const serverTrackingCode = responseData.tracking_code;
+      const codesMatch = !serverTrackingCode || serverTrackingCode === trackingCode;
+
+      console.log('[11] Голос успішно відправлено!');
+      return {
+        success:      true,
+        trackingCode: trackingCode,
+        codesMatch:   codesMatch,
+        message:      'Голос успішно зараховано',
+      };
+
+    } catch (error) {
+      console.error('Помилка процесу голосування:', error);
+      return { success: false, message: error.message };
+    } finally {
+      document.getElementById('loadingIndicator').classList.add('d-none');
+      document.getElementById('submitVote').disabled = false;
+    }
+  }
+
+  document.getElementById('submitVote').addEventListener('click', async function (e) {
+    e.preventDefault();
+
+    const candidateSelect     = document.getElementById('{{ form.selected_candidate.id }}');
+    const selectedCandidateId = candidateSelect.value;
+
+    if (!selectedCandidateId) {
+      alert('Будь ласка, виберіть кандидата.');
+      return;
+    }
+
+    const idCardNumber = "{{ user.id_card_number }}";
+
+    const result = await performVoting(selectedCandidateId, idCardNumber);
+
+    if (result.success) {
+      document.getElementById('voteForm').classList.add('d-none');
+      document.getElementById('trackingCodeDisplay').textContent = result.trackingCode;
+
+      if (!result.codesMatch) {
+        document.getElementById('trackingCodeMismatchWarning').classList.remove('d-none');
+      }
+
+      document.getElementById('voteSuccessBlock').classList.remove('d-none');
+      document.getElementById('voteSuccessBlock').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      alert('Помилка: ' + result.message);
+    }
+  });
+
+  // ── Кнопка копіювання Tracking Code ────────────────────────────────────────
+  document.getElementById('copyTrackingCodeBtn').addEventListener('click', async function () {
+    const code = document.getElementById('trackingCodeDisplay').textContent.trim();
+    if (!code) return;
+
+    try {
+      await navigator.clipboard.writeText(code);
+      const label = document.getElementById('copyBtnLabel');
+      label.textContent = 'Скопійовано!';
+      this.classList.replace('btn-outline-secondary', 'btn-outline-success');
+      setTimeout(() => {
+        label.textContent = 'Копіювати';
+        this.classList.replace('btn-outline-success', 'btn-outline-secondary');
+      }, 2500);
+    } catch {
+      const range = document.createRange();
+      range.selectNode(document.getElementById('trackingCodeDisplay'));
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      document.execCommand('copy');
+      window.getSelection().removeAllRanges();
+    }
+  });
+
+  console.log('elgamal_crypto.js + RFC 9474 завантажено. Голосування готове.');
+
+</script>  
+
+
+{% endblock %}
