@@ -53,7 +53,6 @@ _INF = None
 # ─────────────────────────────────────────────────────────────────
 
 def point_add(P1, P2):
-    """Математичне додавання двох точок на кривій SECP256R1."""
     if P1 is _INF:
         return P2
     if P2 is _INF:
@@ -75,7 +74,6 @@ def point_add(P1, P2):
 
 
 def point_mul(k: int, point):
-    """Скалярне множення k * point (метод подвоєння-і-додавання)."""
     if point is _INF or k % _N == 0:
         return _INF
     result = _INF
@@ -129,7 +127,7 @@ def bsgs(target_point, max_val: int) -> int:
 
     raise ValueError(
         f"BSGS: дискретний логарифм не знайдено в діапазоні [0, {max_val}]. "
-        "Перевірте правильність ключа або збільшіть max_val."
+        "Перевірте коректність ключа або збільшіть max_val."
     )
 
 
@@ -303,27 +301,6 @@ class ElGamalEncryption:
         ciphertext: dict,
         proof: dict,
     ) -> bool:
-        """
-        Верифікує OR-доказ для одного зашифрованого голосу.
-
-        Доводить: (C1, C2) шифрує 0 або 1.
-        Протокол (неінтерактивний Фіат-Шамір, SHA-384).
-
-        Параметри:
-            public_key  — dict {curve, x, y} або tuple (x, y)
-            ciphertext  — dict {"C1": hex, "C2": hex}
-            proof       — dict {"c0": hex64, "c1": hex64, "s0": hex64, "s1": hex64}
-
-        Алгоритм верифікації:
-            a0' = s0·G + c0·C1
-            b0' = s0·Y + c0·C2
-            a1' = s1·G + c1·C1
-            b1' = s1·Y + c1·(C2 – G)
-            c   = SHA-384("DISJUNCTIVE_ZKP"|Y|C1|C2|a0'|b0'|a1'|b1') mod N
-            Перевірка: (c0 + c1) mod N == c
-
-        Повертає True якщо доказ коректний, False інакше.
-        """
         try:
             Y  = self.deserialize_public_key(public_key)
             C1 = hex_to_point(ciphertext["C1"])
@@ -334,21 +311,13 @@ class ElGamalEncryption:
             s0 = int(proof["s0"], 16)
             s1 = int(proof["s1"], 16)
 
-            # Реконструкція зобов'язань для гілки v=0:
-            #   a0' = s0·G + c0·C1  (доводить C1 = r·G)
-            #   b0' = s0·Y + c0·C2  (доводить C2 = r·Y, тобто v=0)
             a0 = point_add(point_mul(s0, _G), point_mul(c0, C1))
             b0 = point_add(point_mul(s0, Y),  point_mul(c0, C2))
 
-            # Реконструкція зобов'язань для гілки v=1:
-            #   C2_minus_G = C2 – G  (якщо v=1, то C2–G = r·Y)
-            #   a1' = s1·G + c1·C1
-            #   b1' = s1·Y + c1·(C2–G)
             C2_minus_G = point_add(C2, point_neg(_G))
             a1 = point_add(point_mul(s1, _G), point_mul(c1, C1))
             b1 = point_add(point_mul(s1, Y),  point_mul(c1, C2_minus_G))
 
-            # Challenge: повинен збігатися з тим, що обчислив клієнт
             c_computed = _zkp_challenge([
                 "DISJUNCTIVE_ZKP",
                 _point_to_hex_safe(Y),
@@ -360,7 +329,6 @@ class ElGamalEncryption:
                 _point_to_hex_safe(b1),
             ])
 
-            # Перевірка: c0 + c1 ≡ c (mod N)
             return (c0 + c1) % _N == c_computed
 
         except Exception:
@@ -377,27 +345,6 @@ class ElGamalEncryption:
         sum_C2_hex: str,
         proof: dict,
     ) -> bool:
-        """
-        Верифікує доказ суми для всього бюлетеня.
-
-        Доводить: homomorphic_sum(всіх шифротекстів) = Enc(1),
-        тобто виборець проголосував рівно за одного кандидата.
-
-        Параметри:
-            public_key  — dict {curve, x, y} або tuple (x, y)
-            sum_C1_hex  — hex рядок суми всіх C1 (128 або 130 символів)
-            sum_C2_hex  — hex рядок суми всіх C2 (128 або 130 символів)
-            proof       — dict {"c": hex64, "s": hex64}
-
-        Алгоритм верифікації (Chaum-Pedersen для двох баз G і Y):
-            D   = sumC2 – G   (якщо сума = Enc(1), то D = R·Y)
-            a'  = s·G + c·sumC1
-            b'  = s·Y + c·D
-            c'  = SHA-384("SUM_ZKP"|Y|sumC1|sumC2|a'|b') mod N
-            Перевірка: c' == c
-
-        Повертає True якщо доказ коректний, False інакше.
-        """
         try:
             Y     = self.deserialize_public_key(public_key)
             sumC1 = hex_to_point(sum_C1_hex)
@@ -405,18 +352,11 @@ class ElGamalEncryption:
 
             c = int(proof["c"], 16)
             s = int(proof["s"], 16)
-
-            # D = sumC2 – G: якщо сума голосів = 1, то D = R·Y
             D = point_add(sumC2, point_neg(_G))
 
-            # Реконструкція зобов'язань
-            #   a' = s·G + c·sumC1
-            #   b' = s·Y + c·D
             a_r = point_add(point_mul(s, _G), point_mul(c, sumC1))
             b_r = point_add(point_mul(s, Y),  point_mul(c, D))
 
-            # Challenge: повинен збігатися з тим, що обчислив клієнт
-            # Хешуємо sumC2 (не D), щоб включити повний контекст шифротексту
             c_computed = _zkp_challenge([
                 "SUM_ZKP",
                 _point_to_hex_safe(Y),

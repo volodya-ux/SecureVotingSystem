@@ -46,7 +46,9 @@ from sslib import shamir
 from website.election_agency.vault_utils import create_enccryption_key, import_key_to_vault, get_key_from_vault, import_results_key_to_vault, get_results_key_from_vault
 from cryptography.fernet import Fernet
 from flask_cors import cross_origin
+from dotenv import load_dotenv
 
+load_dotenv()
 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 ROOT_CA   = os.path.join(PROJECT_ROOT, 'certs', 'ca', 'rootCA.crt')
@@ -56,14 +58,15 @@ CERT_DIR  = os.path.join(PROJECT_ROOT, "certs", "agency")
 app = Flask(__name__)
 CORS(app, resources={
   r"/encryption_public_key": {"origins": "https://127.0.0.1:5000"},
-  r"/cast_vote":             {"origins": "https://127.0.0.1:5000"},
   r"/bulletin_board/*":      {"origins": "*"},
   r"/get_results/*":         {"origins": "*"},
 })
 
 
 
-app.config['SECRET_KEY'] = os.urandom(24).hex()
+app.config['SECRET_KEY'] = os.environ.get('AGENCY_SECRET_KEY')
+if not app.config['SECRET_KEY']:
+    raise RuntimeError("AGENCY_SECRET_KEY не встановлено у .env")
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///election_agency.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -144,6 +147,7 @@ class EncryptionService:
                     "required_shares": b64["required_shares"],
                 },
                 verify=ROOT_CA,
+                timeout=10
             )
 
         return pub_data
@@ -169,6 +173,7 @@ class EncryptionService:
         r = requests.get(
             f"https://localhost:5001/get_share?voting_id={voting_id}",
             verify=ROOT_CA,
+            timeout=10,
         )
         data = r.json()
         part1 = f.decrypt(data["share"].encode()).decode()
@@ -197,11 +202,6 @@ def base64url_to_bytes(base64url_str: str) -> bytes:
     return base64.b64decode(base64url_str.replace('-', '+').replace('_', '/'))
 
 
-def bytes_to_base64url(data: bytes) -> str:
-    return base64.b64encode(data).decode('ascii') \
-        .replace('+', '-').replace('/', '_').rstrip('=')
-
-
 def standard_b64_to_bytes(b64_str: str) -> bytes:
     """Стандартний base64 (btoa/atob) → bytes."""
     try:
@@ -225,6 +225,7 @@ def get_registrar_public_key(voting_id: int):
         response = requests.get(
             f'https://localhost:5001/registrar_public_key?voting_id={voting_id}',
             verify=ROOT_CA,
+            timeout=10,
         )
         if not response.ok:
             raise Exception(f"Failed to get key: {response.status_code} - {response.text}")
@@ -332,14 +333,13 @@ def cast_vote():
     try:
         registrar_key.verify(
             signature_bytes,
-            prepared_message_bytes,           # ← повне prepared_message (32 rand + ballot)
+            prepared_message_bytes,           
             padding.PSS(
                 mgf=padding.MGF1(hashes.SHA384()),
-                salt_length=48,               # ← RFC 9474 §5: sLen = 48 для PSS-Randomized
+                salt_length=48,               
             ),
             hashes.SHA384(),
         )
-        # verify() повертає None при успіху — виняток не виник, підпис валідний
     except InvalidSignature:
         return jsonify({'error': 'Invalid registrar signature (PSS verification failed)'}), 403
     except Exception as e:

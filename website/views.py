@@ -4,26 +4,63 @@ from .models import db, Voting, Candidate, User
 from .forms import CreateVotingForm, VoteForm
 from .email_utils import send_verification_status_email, send_voting_notification_email
 from datetime import datetime, timezone
-from flask import jsonify
-from .proxy import TorProxy
-import os
+from flask import jsonify, send_from_directory
 from flask import current_app
 from .auth import hash_id_card
-from .proxy import TorProxy
-
 import requests
+import os
+import hashlib
+import threading
 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 ROOT_CA = os.path.join(PROJECT_ROOT, 'certs', 'ca', 'rootCA.crt')
 
-tor_proxy = TorProxy()
+# ── Кеш SHA-256 хешу клієнтського файлу ──────────────────────────────────────
+# Обчислюється один раз при першому запиті (lazy), зберігається до перезапуску.
+# _client_hash_lock захищає від race condition при конкурентних запитах.
+_client_hash_cache: str | None = None
+_client_hash_lock = threading.Lock()
+
+
+def _compute_client_sha256() -> str | None:
+    """
+    Обчислює SHA-256 хеш файлу VotingClient.exe.
+    Повертає hex-рядок або None, якщо файл не знайдено.
+    Потокобезпечне ледаче кешування: файл читається один раз, результат
+    зберігається у _client_hash_cache на весь час роботи сервера.
+    """
+    global _client_hash_cache
+    if _client_hash_cache is not None:
+        return _client_hash_cache
+
+    with _client_hash_lock:
+        # Повторна перевірка після отримання блокування (double-checked locking)
+        if _client_hash_cache is not None:
+            return _client_hash_cache
+
+        client_dir = os.path.join(os.path.dirname(__file__), 'static', 'client')
+        client_path = os.path.join(client_dir, 'VotingClient.exe')
+
+        if not os.path.isfile(client_path):
+            return None
+
+        sha256 = hashlib.sha256()
+        try:
+            with open(client_path, 'rb') as f:
+                for chunk in iter(lambda: f.read(65536), b''):
+                    sha256.update(chunk)
+            _client_hash_cache = sha256.hexdigest()
+        except OSError:
+            return None
+
+    return _client_hash_cache
+
 
 views = Blueprint('views', __name__)
 
 
 from functools import wraps
-from flask import flash, redirect, url_for, request
-from flask_login import current_user, login_required
+
 
 def verified_required(f):
     @wraps(f)
@@ -58,22 +95,38 @@ def admin_required(f):
     return decorated
 
 
+# ── Завантаження десктопного клієнта ─────────────────────────────────────────
 
-
-@views.route('/proxy/cast_vote', methods=['POST'])
+@views.route('/download_client')
 @verified_required
-def cast_vote():
-    data = request.get_json()
-    if not data:
-        return jsonify({'error': 'Invalid request data'}), 400
-    
-    print(f"[DEBUG proxy] incoming to /proxy/cast_vote: {data!r}")
-    
-    tor_proxy = TorProxy()
-    result, status_code = tor_proxy.cast_vote(data)
-    print(f"[DEBUG proxy] response from EA: status={status_code}, body={result!r}")
-    return jsonify(result), status_code
+def download_client():
+    """
+    Віддає файл VotingClient.exe для завантаження.
+    Доступний лише верифікованим користувачам.
+    send_from_directory з as_attachment=True встановлює
+    Content-Disposition: attachment, що запобігає виконанню у браузері.
+    """
+    client_dir = os.path.join(current_app.root_path, 'static', 'client')
+    return send_from_directory(
+        directory=client_dir,
+        path='VotingClient.exe',
+        as_attachment=True,
+        mimetype='application/octet-stream',
+    )
 
+
+@views.route('/download_client_page')
+@verified_required
+def download_client_page():
+    """
+    Рендерить сторінку із інструкцією та кнопкою завантаження клієнта.
+    Передає SHA-256 хеш файлу у шаблон для верифікації цілісності.
+    """
+    exe_sha256 = _compute_client_sha256()
+    return render_template('download_client.html', exe_sha256=exe_sha256)
+
+
+# ── Основні маршрути ──────────────────────────────────────────────────────────
 
 @views.route('/')
 def index():
@@ -208,7 +261,6 @@ def create_vote():
 
         # Реєстрація голосування на сервері реєстратора
         try:
-            import requests
             response = requests.post('https://localhost:5001/register_voting', 
                 json={'voting_id': new_voting.id},
                 verify=ROOT_CA  
@@ -318,7 +370,6 @@ def api_start_voting():
     if voting.is_started:
         return jsonify({'error': 'Голосування вже розпочато'}), 400
     
-    #треба перевірити чи працює
     if len(voting.candidates) < 2:
         return jsonify({'message': 'Голосування має містити щонайменше 2 кандидатів.'}), 400
     if len(voting.voters) < 2:

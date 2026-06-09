@@ -22,8 +22,8 @@ def hash_id_card(id_card: str) -> str:
     salt = current_app.config['SECRET_ID_CARD_SALT']
     return hmac.new(salt.encode(), id_card.encode(), hashlib.sha256).hexdigest()
 
-@limiter.limit("10 per minute")
 @auth.route('/sign-up', methods=['GET', 'POST'])
+@limiter.limit("10 per minute")
 def sign_up():
     form = RegistrationForm()
     if form.validate_on_submit():
@@ -70,9 +70,8 @@ def sign_up():
 
     return render_template("sign_up.html", form=form, user=current_user)
 
-
-@limiter.limit("20 per minute")
 @auth.route('/login', methods=['GET', 'POST'])
+@limiter.limit("5 per minute")
 def login():
     form = LoginForm()
     if form.validate_on_submit():
@@ -140,8 +139,8 @@ def verify_email(token):
     return redirect(url_for('auth.upload_document'))
 
 
-@limiter.limit("20 per hour")
 @auth.route('/upload-document', methods=['GET', 'POST'])
+@limiter.limit("20 per hour")
 @login_required
 def upload_document():
     if current_user.id_verification_status == 'approved':
@@ -173,8 +172,8 @@ def upload_document():
     
     return render_template('upload_document.html', form=form)
 
-@limiter.limit("20 per hour")
 @auth.route('/resend-verification')
+@limiter.limit("20 per hour")
 @login_required
 def resend_verification():
     if current_user.email_confirmed:

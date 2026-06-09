@@ -19,6 +19,12 @@
           Історія голосувань
         </a>
       </li>
+      <li class="nav-item mb-3">
+        <a class="nav-link d-flex align-items-center p-2 rounded sidebar-link" href="{{ url_for('views.download_client_page') }}">
+          <i class="bi bi-download me-2"></i>
+          Клієнт для голосування
+        </a>
+      </li>
     </ul>
     <div class="mt-auto px-3 pb-4 border-top border-light">
       <a class="nav-link d-flex align-items-center p-2 rounded sidebar-link mt-2" href="{{ url_for('auth.logout') }}">

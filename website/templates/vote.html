@@ -56,35 +56,39 @@
                 <div class="spinner-border text-primary" role="status">
                     <span class="visually-hidden">Завантаження...</span>
                 </div>
-                <span class="ms-2">Обробка вашого голосу...</span>
+                <span class="ms-2">Обробка вашого голосу…</span>
             </div>
 
             <!-- ═══════════════════════════════════════════════════════
-                 Блок підтвердження голосу з Tracking Code
+                 Блок підтвердження: бюлетень підготовлено
                  ═══════════════════════════════════════════════════════ -->
             <div id="voteSuccessBlock" class="mt-4 d-none">
                 <div class="alert alert-success border-0 shadow-sm p-4">
 
+                    <!-- Заголовок -->
                     <div class="d-flex align-items-center mb-3">
                         <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
-                             fill="currentColor" class="bi bi-patch-check-fill text-success me-3 flex-shrink-0"
+                             fill="currentColor" class="bi bi-file-earmark-arrow-down-fill text-success me-3 flex-shrink-0"
                              viewBox="0 0 16 16">
-                            <path d="M10.067.87a2.89 2.89 0 0 0-4.134 0l-.622.638-.89-.011a2.89 2.89 0 0 0-2.924
-                                     2.924l.01.89-.636.622a2.89 2.89 0 0 0 0 4.134l.637.622-.011.89a2.89 2.89 0 0 0
-                                     2.924 2.924l.89-.01.622.636a2.89 2.89 0 0 0 4.134 0l.622-.637.89.011a2.89 2.89
-                                     0 0 0 2.924-2.924l-.01-.89.636-.622a2.89 2.89 0 0 0 0-4.134l-.637-.622.011-.89a2.89
-                                     2.89 0 0 0-2.924-2.924l-.89.01-.622-.636zm.287 5.984-3 3a.5.5 0 0 1-.708
-                                     0l-1.5-1.5a.5.5 0 1 1 .708-.708L7 8.793l2.646-2.647a.5.5 0 0 1 .708.708z"/>
+                            <path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0
+                                     2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0zM9.5
+                                     3.5v-2l3 3h-2a1 1 0 0 1-1-1zm-1 4v3.793l1.146-1.147a.5.5 0 0
+                                     1 .708.708l-2 2a.5.5 0 0 1-.708 0l-2-2a.5.5 0 0 1
+                                     .708-.708L8.5 11.293V7.5a.5.5 0 0 1 1 0z"/>
                         </svg>
-                        <h4 class="mb-0 text-success">Ваш голос успішно зараховано!</h4>
+                        <h4 class="mb-0 text-success">Бюлетень готовий до відправки!</h4>
                     </div>
+
+                    <p class="text-muted mb-3">
+                        Ваш зашифрований бюлетень підписано реєстратором і збережено на вашому пристрої.
+                        <strong>Головний сервер не отримав і не побачить ваш голос.</strong>
+                        Щоб анонімно передати його до Виборчого агентства через мережу Tor,
+                        скористайтеся програмою <strong>VotingClient</strong>.
+                    </p>
 
                     <hr class="my-3">
 
-                    <p class="mb-2">
-                        Нижче наведено ваш унікальний криптографічний ідентифікатор бюлетеня.
-                    </p>
-
+                    <!-- Tracking Code -->
                     <div class="mb-3">
                         <label class="form-label fw-bold">
                             🔐 Tracking Code (SHA-384 вашого бюлетеня):
@@ -114,7 +118,8 @@
                         </div>
                     </div>
 
-                    <div class="alert alert-warning border-warning d-flex align-items-start mb-3" role="alert">
+                    <!-- Попередження: зберегти код -->
+                    <div class="alert alert-warning border-warning d-flex align-items-start mb-4" role="alert">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
                              fill="currentColor" class="bi bi-exclamation-triangle-fill flex-shrink-0 me-2 mt-1"
                              viewBox="0 0 16 16">
@@ -126,7 +131,7 @@
                         <div>
                             <strong>Обов'язково збережіть цей код!</strong><br>
                             Це ваш єдиний криптографічний доказ для перевірки голосу.
-                            Знайдіть свій Tracking Code у
+                            Після відправки через VotingClient знайдіть свій Tracking Code у
                             <strong>Public Bulletin Board</strong> за адресою:
                             <code>/bulletin_board/{{ voting.id }}</code> —
                             щоб переконатися, що ваш зашифрований бюлетень
@@ -134,14 +139,78 @@
                         </div>
                     </div>
 
-                    <div id="trackingCodeMismatchWarning" class="alert alert-danger d-none" role="alert">
-                        <strong>⚠️ Увага: невідповідність кодів!</strong><br>
-                        Tracking Code, отриманий від сервера, відрізняється від локально обчисленого.
-                        Це може свідчити про підміну бюлетеня під час передачі.
-                        Зверніться до адміністратора виборів.
+                    <!-- Покрокова інструкція -->
+                    <div class="card border-primary mb-4">
+                        <div class="card-header bg-primary bg-opacity-10 text-primary fw-bold">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                 fill="currentColor" class="bi bi-list-check me-2" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd" d="M5 11.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0
+                                     1h-9a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0
+                                     1h-9a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0
+                                     1h-9a.5.5 0 0 1-.5-.5zM3.854 2.146a.5.5 0 0 1 0
+                                     .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 1 1
+                                     .708-.708L2 3.293l1.146-1.147a.5.5 0 0 1 .708 0zm0
+                                     4a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5
+                                     0 1 1 .708-.708L2 7.293l1.146-1.147a.5.5 0 0 1 .708 0zm0 4a.5.5
+                                     0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 0 1
+                                     .708-.708l.146.147 1.146-1.147a.5.5 0 0 1 .708 0z"/>
+                            </svg>
+                            Наступні кроки для анонімної відправки
+                        </div>
+                        <div class="card-body p-0">
+                            <ol class="list-group list-group-flush list-group-numbered">
+                                <li class="list-group-item d-flex align-items-start gap-3 py-3">
+                                    <div>
+                                        <strong>Файл бюлетеня збережено</strong><br>
+                                        <span class="text-muted" id="ballotFilenameDisplay">
+                                            Файл <code>ballot_voting_{{ voting.id }}.json</code> завантажено у вашу теку завантажень.
+                                        </span>
+                                    </div>
+                                </li>
+                                <li class="list-group-item d-flex align-items-start gap-3 py-3">
+                                    <div>
+                                        <strong>Запустіть програму VotingClient</strong><br>
+                                        <span class="text-muted">
+                                            Якщо ви ще не завантажили клієнт —
+                                            <a href="{{ url_for('views.download_client_page') }}">зробіть це тут</a>.
+                                            Запустіть <code>VotingClient.exe</code> на вашому комп'ютері.
+                                        </span>
+                                    </div>
+                                </li>
+                                <li class="list-group-item d-flex align-items-start gap-3 py-3">
+                                    <div>
+                                        <strong>Оберіть файл бюлетеня у програмі</strong><br>
+                                        <span class="text-muted">
+                                            У вікні VotingClient натисніть «Обрати файл» та вкажіть
+                                            щойно завантажений <code>ballot_voting_{{ voting.id }}.json</code>.
+                                        </span>
+                                    </div>
+                                </li>
+                                <li class="list-group-item d-flex align-items-start gap-3 py-3">
+                                    <div>
+                                        <strong>Відправте бюлетень через Tor</strong><br>
+                                        <span class="text-muted">
+                                            Натисніть «Відправити». VotingClient встановить анонімне з'єднання
+                                            через мережу Tor і передасть зашифрований бюлетень безпосередньо
+                                            до Виборчого агентства. Головний сервер у цьому процесі не бере участі.
+                                        </span>
+                                    </div>
+                                </li>
+                                <li class="list-group-item d-flex align-items-start gap-3 py-3">
+                                    <div>
+                                        <strong>Збережіть Tracking Code</strong><br>
+                                        <span class="text-muted">
+                                            Скопіюйте ваш Tracking Code (вгорі) та зберігайте його.
+                                            Після завершення голосування ви зможете перевірити наявність
+                                            вашого зашифрованого бюлетеня у Public Bulletin Board.
+                                        </span>
+                                    </div>
+                                </li>
+                            </ol>
+                        </div>
                     </div>
 
-                    <a href="{{ url_for('views.my_votings') }}" class="btn btn-primary mt-2">
+                    <a href="{{ url_for('views.my_votings') }}" class="btn btn-primary mt-1">
                         Повернутися до моїх голосувань
                     </a>
                 </div>
@@ -243,8 +312,15 @@
    *  ─────────────────────────────────────────────────────────────────────
    *
    *  9.  Локальна verify(pk, sig, prepared_msg)             [§4.5]
-   *  10. POST /proxy/cast_vote — encrypted_ballot + signature + prepared_message
-   *  11. Zero-Trust: порівнюємо tracking_code від сервера з локальним.
+   *
+   *  10. Генерація JSON-бюлетеня та ініціювання завантаження.
+   *      Main Server у відправці голосу більше не бере участі (Zero Trust).
+   *      Поля: voting_id, encrypted_ballot, signature, prepared_message,
+   *            tracking_code.
+   *      НЕ включаємо: ca_cert, onion_url — вони вшиті у VotingClient.
+   *
+   *  Відправка до Election Agency відбувається виключно через VotingClient
+   *  (вбудований Tor) поза межами браузерного сеансу.
    */
   async function performVoting(selectedCandidateId, idCardNumber) {
     try {
@@ -272,7 +348,7 @@
 
       // ── 4. Tracking Code (SHA-384 зашифрованого бюлетеня) ─────────────────
       // Обчислюється ДО засліплення і не залежить від RFC 9474-стану.
-      // Сервер обчислює той самий хеш незалежно (Zero Trust).
+      // Election Agency обчислює той самий хеш незалежно (Zero Trust).
       console.log('[4] Обчислення Tracking Code…');
       const trackingCode = await sv.computeTrackingCode(cipherJson);
       console.log('    Tracking Code:', trackingCode);
@@ -319,44 +395,50 @@
       }
       console.log('    Підпис дійсний ✓');
 
-      // ── 10. Відправка голосу через анонімний канал ─────────────────────────
+      // ── 10. Генерація JSON-бюлетеня та ініціювання завантаження ──────────
       //
-      // НОВЕ ПОЛЕ: prepared_message — обов'язкове для PSS-верифікації на агентстві.
-      // Агентство перевіряє:
-      //   a) prepared_message[32:] == UTF8(encrypted_ballot)  (integrity check)
-      //   b) public_key.verify(sig, prepared_message, PSS(SHA384, salt=48))
-      console.log('[10] Відправка голосу…');
-      const response = await fetch('https://127.0.0.1:5000/proxy/cast_vote', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-Token': csrfToken,
-        },
-        body: JSON.stringify({
-          encrypted_ballot:  cipherJson,
-          signature:         signatureB64url,
-          prepared_message:  preparedMsgB64,   // ← новий обов'язковий параметр
-          voting_id:         votingId,
-        }),
-      });
+      // Main Server ПОВНІСТЮ виключений з відправки голосу (Zero Trust).
+      // Бюлетень зберігається локально; відправка відбувається через VotingClient.
+      //
+      // Поля JSON суворо обмежені лише тими, що потрібні Election Agency:
+      //   voting_id        — ідентифікатор голосування
+      //   encrypted_ballot — ElGamal-шифротекст + ZKP (рядок JSON)
+      //   signature        — RSASSA-PSS підпис реєстратора (base64url)
+      //   prepared_message — 32 rand || UTF8(ballot) для PSS-верифікації (base64)
+      //   tracking_code    — SHA-384 бюлетеня для перевірки у Bulletin Board
+      //
+      // НЕ включаємо: ca_cert, onion_url — вони вшиті у VotingClient,
+      // щоб виключити можливість підміни адреси Election Agency через браузер.
+      console.log('[10] Генерація JSON-бюлетеня та завантаження…');
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || 'Помилка відправки голосу');
-      }
+      const ballotPayload = {
+        voting_id:        votingId,
+        encrypted_ballot: cipherJson,
+        signature:        signatureB64url,
+        prepared_message: preparedMsgB64,
+      };
 
-      const responseData = await response.json();
+      const blob    = new Blob([JSON.stringify(ballotPayload, null, 2)], { type: 'application/json' });
+      const blobUrl = URL.createObjectURL(blob);
+      const anchor  = document.createElement('a');
+      anchor.href     = blobUrl;
+      anchor.download = `ballot_voting_${votingId}.json`;
+      // Додаємо в DOM лише на момент кліку — потрібно для Firefox
+      document.body.appendChild(anchor);
+      anchor.click();
+      // Затримка перед звільненням: деякі браузери (Safari, Firefox) ще
+      // читають Blob-URL після click() до фактичного початку завантаження.
+      setTimeout(() => {
+        URL.revokeObjectURL(blobUrl);
+        document.body.removeChild(anchor);
+      }, 1000);
 
-      // ── 11. Zero Trust: порівняння tracking code ───────────────────────────
-      const serverTrackingCode = responseData.tracking_code;
-      const codesMatch = !serverTrackingCode || serverTrackingCode === trackingCode;
+      console.log('[10] Файл бюлетеня успішно ініційовано для завантаження ✓');
 
-      console.log('[11] Голос успішно відправлено!');
       return {
         success:      true,
         trackingCode: trackingCode,
-        codesMatch:   codesMatch,
-        message:      'Голос успішно зараховано',
+        message:      'Бюлетень підготовлено',
       };
 
     } catch (error) {
@@ -386,11 +468,6 @@
     if (result.success) {
       document.getElementById('voteForm').classList.add('d-none');
       document.getElementById('trackingCodeDisplay').textContent = result.trackingCode;
-
-      if (!result.codesMatch) {
-        document.getElementById('trackingCodeMismatchWarning').classList.remove('d-none');
-      }
-
       document.getElementById('voteSuccessBlock').classList.remove('d-none');
       document.getElementById('voteSuccessBlock').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
@@ -413,6 +490,7 @@
         this.classList.replace('btn-outline-success', 'btn-outline-secondary');
       }, 2500);
     } catch {
+      // Fallback для браузерів без Clipboard API
       const range = document.createRange();
       range.selectNode(document.getElementById('trackingCodeDisplay'));
       window.getSelection().removeAllRanges();

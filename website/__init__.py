@@ -7,16 +7,12 @@ from flask_bcrypt import Bcrypt
 from flask_wtf.csrf import CSRFProtect 
 import os
 from dotenv import load_dotenv
-from .proxy import TorProxy
-from .config import SOCKS_PORT, HIDDEN_SERVICE_URL 
 from flask_cors import CORS
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
 load_dotenv()
 DB_NAME = "database.db"
-SOCKS_PORT = int(os.getenv("TOR_SOCKS_PORT"))
-HIDDEN_SERVICE_URL = os.getenv("TOR_HIDDEN_SERVICE_URL")
 
 limiter = Limiter(
     key_func=get_remote_address,
@@ -32,9 +28,9 @@ def create_app():
     app = Flask(__name__)
     limiter.init_app(app)
 
-    CORS(app, resources={
-      r"/proxy/*": {"origins": "https://127.0.0.1:5000"}
-    })
+    # CORS(app, resources={
+    #   r"/proxy/*": {"origins": "https://127.0.0.1:5000"}
+    # })
     app.config['SECRET_KEY'] = os.getenv('FLASK_MAIN_SECRET_KEY')
     app.config['SECRET_ID_CARD_SALT'] = os.getenv('SECRET_ID_CARD_SALT')
     app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{DB_NAME}'
@@ -59,9 +55,6 @@ def create_app():
     app.register_blueprint(views,url_prefix='/')
     app.register_blueprint(auth,url_prefix='/')
 
-    csrf.exempt('views.cast_vote')
-    tor_proxy = TorProxy()
-    #tor_proxy.session.verify = False
 
     create_database(app)
 
@@ -72,13 +65,6 @@ def create_app():
     @login_manager.user_loader
     def load_user(id):
         return User.query.get(int(id))
-    
-    if tor_proxy.check_tor_connection():
-        print("Tor з'єднання успішно встановлено!")
-    else:
-        print("УВАГА: Tor з'єднання не встановлено!")
-        print("Переконайтеся, що Tor запущений на порту", SOCKS_PORT)
-        print("Анонімний канал не буде працювати!")
    
     return app
 
